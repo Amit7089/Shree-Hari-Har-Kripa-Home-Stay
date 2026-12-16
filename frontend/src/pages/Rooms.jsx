@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -30,12 +31,32 @@ const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
 
+// Format price in Indian currency
 const formatPrice = (price) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(Number(price) || 0);
+
+// Optimize Cloudinary images automatically
+const getOptimizedImageUrl = (url, width = 1000) => {
+  if (!url || typeof url !== "string") return "";
+
+  if (!url.includes("res.cloudinary.com")) {
+    return url;
+  }
+
+  // Avoid applying transformations twice
+  if (url.includes("/f_auto,")) {
+    return url;
+  }
+
+  return url.replace(
+    "/upload/",
+    `/upload/f_auto,q_auto,w_${width},c_limit/`
+  );
+};
 
 // Facility icon mapping
 const getFacilityIcon = (name = "") => {
@@ -51,12 +72,16 @@ const getFacilityIcon = (name = "") => {
   return Sparkles;
 };
 
+// Room Card
 function RoomCard({ room, index }) {
   const [activePhoto, setActivePhoto] = useState(0);
   const [showAllFacilities, setShowAllFacilities] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   const images = Array.isArray(room.images)
-    ? room.images.filter(Boolean)
+    ? room.images.filter(
+        (image) => typeof image === "string" && image.trim()
+      )
     : [];
 
   const facilities = Array.isArray(room.facilities)
@@ -67,13 +92,27 @@ function RoomCard({ room, index }) {
 
   const roomIdentifier = room.roomId || room._id;
 
+  const activeImage = images[activePhoto];
+
+  const optimizedActiveImage = getOptimizedImageUrl(
+    activeImage,
+    1000
+  );
+
+  // Reset image error when photo changes
+  useEffect(() => {
+    setImageFailed(false);
+  }, [activePhoto, activeImage]);
+
   const nextPhoto = () => {
     if (!images.length) return;
+
     setActivePhoto((current) => (current + 1) % images.length);
   };
 
   const previousPhoto = () => {
     if (!images.length) return;
+
     setActivePhoto(
       (current) => (current - 1 + images.length) % images.length
     );
@@ -92,29 +131,33 @@ function RoomCard({ room, index }) {
       className="group overflow-hidden rounded-2xl border border-[#E9E4D9] bg-white shadow-[0_5px_22px_rgba(36,60,43,0.05)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(36,60,43,0.10)]"
     >
       <div className="grid min-w-0 md:grid-cols-[0.92fr_1.08fr]">
+
         {/* Room Gallery */}
         <div className="min-w-0 p-3 sm:p-4">
           <div className="relative h-[215px] overflow-hidden rounded-xl bg-[#F1EEE7] sm:h-[250px]">
-            {images.length > 0 ? (
+
+            {images.length > 0 && !imageFailed ? (
               <>
                 <AnimatePresence mode="wait">
                   <motion.img
-                    key={images[activePhoto]}
-                    src={images[activePhoto]}
+                    key={optimizedActiveImage}
+                    src={optimizedActiveImage}
                     alt={`${room.name} - photo ${activePhoto + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
                     initial={{ opacity: 0.5, scale: 1.025 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.25 }}
                     className="h-full w-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
+                    onError={() => setImageFailed(true)}
                   />
                 </AnimatePresence>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10 pointer-events-none" />
 
+                {/* Previous / Next Buttons */}
                 {images.length > 1 && (
                   <>
                     <button
@@ -137,6 +180,7 @@ function RoomCard({ room, index }) {
                   </>
                 )}
 
+                {/* Photo Counter */}
                 <span className="absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur">
                   {activePhoto + 1} / {images.length}
                 </span>
@@ -144,10 +188,15 @@ function RoomCard({ room, index }) {
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-[#8A927F]">
                 <ImageIcon size={42} strokeWidth={1.3} />
-                <span className="text-xs">Room photos coming soon</span>
+                <span className="text-xs">
+                  {images.length > 0
+                    ? "Unable to load photo"
+                    : "Room photos coming soon"}
+                </span>
               </div>
             )}
 
+            {/* Room Badge */}
             {room.badge && (
               <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-[#294735]/90 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur">
                 {room.badge}
@@ -164,6 +213,7 @@ function RoomCard({ room, index }) {
                   key={`${image}-${photoIndex}`}
                   onClick={() => setActivePhoto(photoIndex)}
                   aria-label={`Show photo ${photoIndex + 1}`}
+                  aria-pressed={activePhoto === photoIndex}
                   className={`h-12 w-[68px] shrink-0 overflow-hidden rounded-lg border-2 transition ${
                     activePhoto === photoIndex
                       ? "border-[#B58A45]"
@@ -171,8 +221,10 @@ function RoomCard({ room, index }) {
                   }`}
                 >
                   <img
-                    src={image}
-                    alt=""
+                    src={getOptimizedImageUrl(image, 180)}
+                    alt={`${room.name} thumbnail ${photoIndex + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 </button>
@@ -183,6 +235,8 @@ function RoomCard({ room, index }) {
 
         {/* Room Details */}
         <div className="flex min-w-0 flex-col p-4 pt-1 sm:p-5 md:pl-2 md:pt-5">
+
+          {/* Title */}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               {room.subtitle && (
@@ -201,6 +255,7 @@ function RoomCard({ room, index }) {
             </span>
           </div>
 
+          {/* Description */}
           <p className="mt-3 text-xs leading-6 text-gray-500 sm:text-sm">
             {room.description}
           </p>
@@ -323,11 +378,13 @@ function RoomCard({ room, index }) {
   );
 }
 
+// Rooms Page
 export default function Rooms() {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Fetch rooms from backend
   const fetchRooms = async () => {
     try {
       setLoading(true);
@@ -361,6 +418,7 @@ export default function Rooms() {
       <Navbar />
 
       <main className="min-h-screen bg-[#FAF9F6]">
+
         {/* Hero */}
         <section className="relative overflow-hidden bg-[#20392B] px-5 py-14 text-center sm:py-16">
           <div className="absolute -left-20 -top-20 h-60 w-60 rounded-full bg-[#B58A45]/10 blur-3xl" />
@@ -428,6 +486,7 @@ export default function Rooms() {
         {/* Room Listing */}
         <section className="px-4 py-12 sm:px-6 md:px-10">
           <div className="mx-auto max-w-6xl">
+
             <div className="mb-8 text-center">
               <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#B58A45]">
                 Find Your Stay

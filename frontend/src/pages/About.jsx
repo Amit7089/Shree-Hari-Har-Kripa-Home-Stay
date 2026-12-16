@@ -9,18 +9,17 @@ import {
   Car,
   Landmark,
   Sparkles,
-  ShieldCheck,
   Coffee,
   Leaf,
-  Clock,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
 
+// Optimized and existing images
 import receptionLobby from "../assets/images/premium-reception-lobby-01.png";
-import bedroom1 from "../assets/images/deluxe-bedroom-orange-01.png";
+import bedroom1 from "../assets/images/deluxe-bedroom-orange-01-optimized.webp";
 import bedroom2 from "../assets/images/deluxe-bedroom-orange-02.png";
 import staircase from "../assets/images/staircase.webp";
 
@@ -105,15 +104,19 @@ export default function About() {
 
         {/* HERO SECTION */}
         <section className="relative flex min-h-[480px] items-center overflow-hidden bg-[#20392B] md:min-h-[570px]">
+
           <img
             src={receptionLobby}
-            alt="Shree Hari Har Kripa Home Stay"
+            alt="Shree Hari Har Kripa Home Stay Reception"
+            loading="eager"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-35"
           />
 
           <div className="absolute inset-0 bg-gradient-to-r from-[#14291D]/95 via-[#20392B]/75 to-transparent" />
 
           <div className="relative mx-auto w-full max-w-[1440px] px-5 py-24 md:px-10 lg:px-16">
+
             <motion.div
               initial="hidden"
               animate="visible"
@@ -186,6 +189,7 @@ export default function About() {
                   src={bedroom1}
                   alt="Deluxe room at our homestay"
                   loading="lazy"
+                  decoding="async"
                   className="h-[420px] w-full object-cover transition duration-700 hover:scale-105 md:h-[530px]"
                 />
               </div>
@@ -195,6 +199,7 @@ export default function About() {
                   src={bedroom2}
                   alt="Comfortable guest room"
                   loading="lazy"
+                  decoding="async"
                   className="h-[170px] w-full object-cover md:h-[220px]"
                 />
               </div>
@@ -427,6 +432,7 @@ export default function About() {
                 src={staircase}
                 alt="Homestay interior"
                 loading="lazy"
+                decoding="async"
                 className="h-[350px] w-full object-cover md:h-[450px]"
               />
 

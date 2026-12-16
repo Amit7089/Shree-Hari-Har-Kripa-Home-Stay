@@ -14,73 +14,61 @@ import {
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
 
-// Automatically load images from src/assets/images
-const imageFiles = import.meta.glob(
-  "../assets/images/*.{png,jpg,jpeg,webp,avif}",
-  {
-    eager: true,
-    import: "default",
-  }
-);
+// Optimized and existing images
+import bedroom from "../assets/images/room-bedroom-optimized.webp";
+import exterior from "../assets/images/homestay-exterior-optimized.webp";
+import corridor from "../assets/images/corridor-optimized.webp";
+import deluxeBedroom1 from "../assets/images/deluxe-bedroom-orange-01-optimized.webp";
+import deluxeBedroom2 from "../assets/images/deluxe-bedroom-orange-02.png";
+import receptionLobby from "../assets/images/premium-reception-lobby-01.png";
+import staircase from "../assets/images/staircase.webp";
 
-// Image titles and categories
-const imageDetails = {
-  "deluxe-bedroom-orange-01.png": {
-    title: "Deluxe Bedroom",
-    category: "Rooms",
+// Gallery images
+const galleryImages = [
+  {
+    src: exterior,
+    filename: "homestay-exterior",
+    title: "Welcome to Our Home",
+    category: "Exterior",
+    featured: true,
   },
-  "deluxe-bedroom-orange-02.png": {
-    title: "Elegant Deluxe Bedroom",
-    category: "Rooms",
-  },
-  "deluxe-bedroom-orange-03.png": {
-    title: "Comfortable Guest Bedroom",
-    category: "Rooms",
-  },
-  "premium-reception-lobby-01.png": {
+  {
+    src: receptionLobby,
+    filename: "premium-reception-lobby",
     title: "Premium Reception & Waiting Area",
     category: "Reception",
   },
-};
-
-const galleryImages = Object.entries(imageFiles)
-  .map(([path, src]) => {
-    const filename = path.split("/").pop().toLowerCase();
-
-    const details = imageDetails[filename];
-
-    let category = "Interior";
-    let title = "A Peaceful Corner";
-
-    if (details) {
-      category = details.category;
-      title = details.title;
-    } else if (filename.includes("homestay")) {
-      category = "Exterior";
-      title = "Welcome to Our Home";
-    } else if (
-      filename.includes("room") ||
-      filename.includes("bed")
-    ) {
-      category = "Rooms";
-      title = "Comfortable Living";
-    } else if (filename.includes("reception")) {
-      category = "Reception";
-      title = "Reception & Waiting Area";
-    } else if (filename.includes("corridor")) {
-      category = "Interior";
-      title = "Inside Our Property";
-    } else if (filename.includes("staircase")) {
-      category = "Interior";
-      title = "Every Corner Has a Story";
-    } else if (filename.includes("hero")) {
-      category = "Exterior";
-      title = "A Place to Feel at Home";
-    }
-
-    return { src, category, title, filename };
-  })
-  .sort((a, b) => a.filename.localeCompare(b.filename));
+  {
+    src: deluxeBedroom1,
+    filename: "deluxe-bedroom-orange-01",
+    title: "Deluxe Bedroom",
+    category: "Rooms",
+  },
+  {
+    src: deluxeBedroom2,
+    filename: "deluxe-bedroom-orange-02",
+    title: "Elegant Deluxe Bedroom",
+    category: "Rooms",
+  },
+  {
+    src: bedroom,
+    filename: "room-bedroom",
+    title: "Comfortable Guest Room",
+    category: "Rooms",
+  },
+  {
+    src: staircase,
+    filename: "staircase",
+    title: "Property Interior",
+    category: "Interior",
+  },
+  {
+    src: corridor,
+    filename: "corridor",
+    title: "Interior Spaces",
+    category: "Interior",
+  },
+];
 
 const filters = [
   "All Photos",
@@ -102,17 +90,14 @@ export default function Gallery() {
     );
   }, [activeFilter]);
 
-  // Show reception as the featured image if available
+  // Featured image
   const heroImage =
-    galleryImages.find((image) =>
-      image.filename.includes("premium-reception-lobby")
-    ) ||
-    galleryImages.find((image) =>
-      image.filename.includes("homestay")
-    ) ||
+    galleryImages.find((image) => image.featured) ||
     galleryImages[0];
 
-  const openImage = (index) => setSelectedImage(index);
+  const openImage = (index) => {
+    setSelectedImage(index);
+  };
 
   const openHeroImage = () => {
     if (!heroImage) return;
@@ -152,6 +137,7 @@ export default function Gallery() {
         {/* INTRO */}
         <section className="mx-auto max-w-[1400px] px-5 pb-10 pt-12 sm:px-8 sm:pt-20">
           <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-end">
+
             <motion.div
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
@@ -186,11 +172,13 @@ export default function Gallery() {
 
               <div className="mt-5 flex items-center gap-2 text-[#A17B43]">
                 <Camera size={16} />
+
                 <span className="text-xs tracking-wide">
                   A look inside our property
                 </span>
               </div>
             </motion.div>
+
           </div>
         </section>
 
@@ -206,6 +194,9 @@ export default function Gallery() {
               <img
                 src={heroImage.src}
                 alt={heroImage.title}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
               />
 
@@ -226,6 +217,7 @@ export default function Gallery() {
               </div>
 
               <button
+                type="button"
                 onClick={openHeroImage}
                 className="absolute bottom-6 right-6 flex items-center gap-2 rounded-full bg-white/90 px-4 py-3 text-xs font-semibold text-[#263C2D] transition hover:bg-[#D7B77C] sm:bottom-10 sm:right-10"
               >
@@ -238,6 +230,7 @@ export default function Gallery() {
 
         {/* GALLERY */}
         <section className="mx-auto max-w-[1400px] px-4 py-16 sm:px-8 sm:py-24">
+
           <div className="mb-9 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-[#A17B43]">
@@ -258,6 +251,7 @@ export default function Gallery() {
           <div className="mb-8 flex gap-2 overflow-x-auto pb-3">
             {filters.map((filter) => (
               <button
+                type="button"
                 key={filter}
                 onClick={() => {
                   setActiveFilter(filter);
@@ -276,9 +270,10 @@ export default function Gallery() {
 
           {/* PHOTO MOSAIC */}
           {filteredImages.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 sm:gap-5">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
               {filteredImages.map((image, index) => (
                 <motion.button
+                  type="button"
                   key={image.filename}
                   layout
                   initial={{ opacity: 0, y: 18 }}
@@ -295,6 +290,7 @@ export default function Gallery() {
                     src={image.src}
                     alt={image.title}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
 
@@ -325,6 +321,7 @@ export default function Gallery() {
               </h3>
 
               <button
+                type="button"
                 onClick={() => setActiveFilter("All Photos")}
                 className="mt-3 text-sm underline"
               >
@@ -337,6 +334,7 @@ export default function Gallery() {
         {/* BOTTOM BANNER */}
         <section className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-8 sm:pb-24">
           <div className="relative overflow-hidden rounded-2xl bg-[#263F30] px-6 py-12 text-center sm:rounded-[28px] sm:px-14 sm:py-16">
+
             <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
             <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full border border-white/10" />
 
@@ -362,8 +360,10 @@ export default function Gallery() {
                 <ArrowRight size={16} />
               </Link>
             </div>
+
           </div>
         </section>
+
       </main>
 
       {/* FULL SCREEN IMAGE PREVIEW */}
@@ -377,6 +377,7 @@ export default function Gallery() {
             onClick={() => setSelectedImage(null)}
           >
             <button
+              type="button"
               onClick={() => setSelectedImage(null)}
               className="absolute right-5 top-5 rounded-full bg-white/10 p-3 text-white hover:bg-white/20"
               aria-label="Close preview"
@@ -385,6 +386,7 @@ export default function Gallery() {
             </button>
 
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 previousImage();
@@ -406,6 +408,7 @@ export default function Gallery() {
               <img
                 src={filteredImages[selectedImage].src}
                 alt={filteredImages[selectedImage].title}
+                decoding="async"
                 className="max-h-[76vh] w-full rounded-xl object-contain"
               />
 
@@ -427,6 +430,7 @@ export default function Gallery() {
             </motion.div>
 
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 nextImage();

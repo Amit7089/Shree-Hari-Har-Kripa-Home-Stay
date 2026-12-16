@@ -4,35 +4,39 @@ import {
   ArrowRight,
   MapPin,
   Phone,
-  Snowflake,
+  BedDouble,
   CalendarDays,
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import exterior from "../../assets/images/homestay-exterior.webp";
+// Optimized Exterior Image
+import exterior from "../../assets/images/homestay-exterior-optimized.webp";
 
 export default function Hero() {
   return (
     <section className="bg-[#F7F5EF]">
 
       {/* MAIN HERO */}
-      <div className="relative min-h-[620px] lg:min-h-[700px] overflow-hidden">
+      <div className="relative min-h-[620px] overflow-hidden lg:min-h-[700px]">
 
         {/* Background Image */}
         <img
           src={exterior}
           alt="Shree Hari Har Kripa Home Stay"
-          className="absolute inset-0 w-full h-full object-cover object-[center_30%]"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
         />
 
-        {/* Balanced Overlay */}
+        {/* Overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#111B16]/85 via-[#111B16]/55 to-[#111B16]/15" />
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/5" />
 
         {/* Content */}
-        <div className="relative z-10 max-w-[1440px] mx-auto min-h-[620px] lg:min-h-[700px] px-5 sm:px-10 lg:px-20 flex items-center">
+        <div className="relative z-10 mx-auto flex min-h-[620px] max-w-[1440px] items-center px-5 sm:px-10 lg:min-h-[700px] lg:px-20">
 
           <motion.div
             initial={{ opacity: 0, y: 35 }}
@@ -42,22 +46,23 @@ export default function Hero() {
           >
 
             {/* Location */}
-            <div className="flex items-center gap-3 mb-8">
-              <span className="w-9 h-[1px] bg-[#D6B77F]" />
+            <div className="mb-8 flex items-center gap-3">
+              <span className="h-px w-9 bg-[#D6B77F]" />
+
               <MapPin size={17} className="text-[#E4C58E]" />
 
-              <span className="text-white/90 uppercase tracking-[3px] text-xs font-medium">
+              <span className="text-xs font-medium uppercase tracking-[3px] text-white/90">
                 Bamitha, Madhya Pradesh
               </span>
             </div>
 
             {/* Brand */}
-            <p className="text-[#E4C58E] uppercase tracking-[4px] text-xs sm:text-sm mb-6 font-semibold">
+            <p className="mb-6 text-xs font-semibold uppercase tracking-[4px] text-[#E4C58E] sm:text-sm">
               Shree Hari Har Kripa Home Stay
             </p>
 
             {/* Main Heading */}
-            <h1 className="font-serif text-white text-5xl sm:text-7xl lg:text-[88px] leading-[1.08] tracking-tight">
+            <h1 className="font-serif text-5xl leading-[1.08] tracking-tight text-white sm:text-7xl lg:text-[88px]">
               Comfort.
               <br />
 
@@ -71,56 +76,57 @@ export default function Hero() {
             </h1>
 
             {/* Description */}
-            <p className="text-white/85 text-base sm:text-lg leading-8 max-w-[520px] mt-7">
+            <p className="mt-7 max-w-[520px] text-base leading-8 text-white/85 sm:text-lg">
               A welcoming place to relax and enjoy a comfortable
-              stay. Choose from our AC and Non-AC rooms
-              at Shree Hari Har Kripa Home Stay, Bamitha.
+              stay. Discover our thoughtfully designed Deluxe
+              and Comfort Rooms at Shree Hari Har Kripa Home Stay, Bamitha.
             </p>
 
             {/* Buttons */}
-            <div className="flex flex-wrap gap-4 mt-9">
+            <div className="mt-9 flex flex-wrap gap-4">
 
               <Link
                 to="/booking"
-                className="group bg-[#D0AC73] hover:bg-[#E2C28D] text-[#17291E] px-7 sm:px-8 py-4 flex items-center gap-4 transition-all duration-300 font-semibold text-sm rounded-sm"
+                className="group flex items-center gap-4 rounded-sm bg-[#D0AC73] px-7 py-4 text-sm font-semibold text-[#17291E] transition-all duration-300 hover:bg-[#E2C28D] sm:px-8"
               >
                 Book Your Stay
 
                 <ArrowRight
                   size={18}
-                  className="group-hover:translate-x-1 transition-transform"
+                  className="transition-transform group-hover:translate-x-1"
                 />
               </Link>
 
               <Link
                 to="/rooms"
-                className="border border-white/80 hover:bg-white hover:text-[#263D30] text-white px-7 sm:px-8 py-4 transition-all duration-300 text-sm font-medium rounded-sm"
+                className="rounded-sm border border-white/80 px-7 py-4 text-sm font-medium text-white transition-all duration-300 hover:bg-white hover:text-[#263D30] sm:px-8"
               >
                 Explore Rooms
               </Link>
 
             </div>
 
-            {/* Contact */}
+            {/* Updated Contact Number */}
             <a
-              href="tel:9893520532"
-              className="inline-flex items-center gap-3 mt-9 text-white/90 hover:text-[#E4C58E] transition text-sm"
+              href="tel:+919893520532"
+              className="mt-9 inline-flex items-center gap-3 text-sm text-white/90 transition hover:text-[#E4C58E]"
             >
               <Phone size={16} />
-              +91 99932 63606
+              +91 98935 20532
             </a>
 
           </motion.div>
 
           {/* Right Side Vertical Text */}
-          <div className="hidden xl:block absolute right-12 bottom-14 [writing-mode:vertical-rl] text-white/80 text-[10px] tracking-[5px] uppercase">
+          <div className="absolute bottom-14 right-12 hidden [writing-mode:vertical-rl] text-[10px] uppercase tracking-[5px] text-white/80 xl:block">
             A Comfortable Stay In Bamitha
           </div>
 
           {/* Bottom Image Indicator */}
-          <div className="hidden md:flex absolute bottom-10 right-20 items-center gap-3 text-white/80">
-            <span className="w-10 h-[1px] bg-[#D6B77F]" />
-            <span className="text-xs tracking-widest uppercase">
+          <div className="absolute bottom-10 right-20 hidden items-center gap-3 text-white/80 md:flex">
+            <span className="h-px w-10 bg-[#D6B77F]" />
+
+            <span className="text-xs uppercase tracking-widest">
               Discover Our Home Stay
             </span>
           </div>
@@ -129,66 +135,66 @@ export default function Hero() {
       </div>
 
       {/* RESERVATION PANEL */}
-      <div className="relative z-20 max-w-[1280px] mx-auto px-5 sm:px-8 py-8">
+      <div className="relative z-20 mx-auto max-w-[1280px] px-5 py-8 sm:px-8">
 
-        <div className="bg-white shadow-[0_12px_45px_rgba(0,0,0,0.07)] border border-[#ECE8DF] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 border border-[#ECE8DF] bg-white shadow-[0_12px_45px_rgba(0,0,0,0.07)] sm:grid-cols-2 lg:grid-cols-4">
 
           {/* LOCATION */}
-          <div className="p-6 lg:p-7 flex items-center gap-4 border-b sm:border-r lg:border-b-0 border-[#EAE7DE]">
-            <div className="w-12 h-12 bg-[#F7F5EF] flex items-center justify-center rounded-full shrink-0">
+          <div className="flex items-center gap-4 border-b border-[#EAE7DE] p-6 sm:border-r lg:border-b-0 lg:p-7">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F7F5EF]">
               <MapPin size={22} className="text-[#AE8750]" />
             </div>
 
             <div>
-              <p className="text-[10px] tracking-[2px] uppercase text-gray-400">
+              <p className="text-[10px] uppercase tracking-[2px] text-gray-400">
                 Location
               </p>
 
-              <p className="font-serif text-lg text-[#294735] mt-1">
+              <p className="mt-1 font-serif text-lg text-[#294735]">
                 Bamitha, MP
               </p>
             </div>
           </div>
 
-          {/* ROOMS */}
-          <div className="p-6 lg:p-7 flex items-center gap-4 border-b lg:border-b-0 lg:border-r border-[#EAE7DE]">
-            <div className="w-12 h-12 bg-[#F7F5EF] flex items-center justify-center rounded-full shrink-0">
-              <Snowflake size={22} className="text-[#AE8750]" />
+          {/* ROOM OPTIONS */}
+          <div className="flex items-center gap-4 border-b border-[#EAE7DE] p-6 sm:border-r lg:border-b-0 lg:p-7">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F7F5EF]">
+              <BedDouble size={22} className="text-[#AE8750]" />
             </div>
 
             <div>
-              <p className="text-[10px] tracking-[2px] uppercase text-gray-400">
+              <p className="text-[10px] uppercase tracking-[2px] text-gray-400">
                 Room Options
               </p>
 
-              <p className="font-serif text-lg text-[#294735] mt-1">
-                AC & Non-AC
+              <p className="mt-1 font-serif text-lg text-[#294735]">
+                Deluxe & Comfort
               </p>
             </div>
           </div>
 
           {/* HOSPITALITY */}
-          <div className="p-6 lg:p-7 flex items-center gap-4">
-            <div className="w-12 h-12 bg-[#F7F5EF] flex items-center justify-center rounded-full shrink-0">
+          <div className="flex items-center gap-4 p-6 lg:p-7">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F7F5EF]">
               <Users size={22} className="text-[#AE8750]" />
             </div>
 
             <div>
-              <p className="text-[10px] tracking-[2px] uppercase text-gray-400">
+              <p className="text-[10px] uppercase tracking-[2px] text-gray-400">
                 Hospitality
               </p>
 
-              <p className="font-serif text-lg text-[#294735] mt-1">
+              <p className="mt-1 font-serif text-lg text-[#294735]">
                 Warm Welcome
               </p>
             </div>
           </div>
 
           {/* BOOKING BUTTON */}
-          <div className="p-5 flex items-center">
+          <div className="flex items-center p-5">
             <Link
               to="/booking"
-              className="w-full min-h-[58px] bg-[#294735] text-white flex items-center justify-center gap-3 hover:bg-[#1C3325] transition-all duration-300 text-sm font-semibold"
+              className="flex min-h-[58px] w-full items-center justify-center gap-3 bg-[#294735] text-sm font-semibold text-white transition-all duration-300 hover:bg-[#1C3325]"
             >
               <CalendarDays size={19} />
               Make a Reservation

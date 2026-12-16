@@ -24,7 +24,6 @@ import {
   Bath,
   Coffee,
   ShieldCheck,
-  Star,
   Clock,
 } from "lucide-react";
 
@@ -34,6 +33,7 @@ const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
 
+// Format price in Indian currency
 const money = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -41,6 +41,26 @@ const money = (value) =>
     maximumFractionDigits: 0,
   }).format(Number(value) || 0);
 
+// Optimize Cloudinary images automatically
+const getOptimizedImageUrl = (url, width = 1200) => {
+  if (!url || typeof url !== "string") return "";
+
+  if (!url.includes("res.cloudinary.com")) {
+    return url;
+  }
+
+  // Avoid duplicate transformations
+  if (url.includes("/f_auto,")) {
+    return url;
+  }
+
+  return url.replace(
+    "/upload/",
+    `/upload/f_auto,q_auto,w_${width},c_limit/`
+  );
+};
+
+// Facility icon mapping
 const getFacilityIcon = (name = "") => {
   const value = name.toLowerCase();
 
@@ -54,6 +74,7 @@ const getFacilityIcon = (name = "") => {
   return CheckCircle2;
 };
 
+// Room size formatter
 const getRoomSize = (size) => {
   if (!size) return "Not specified";
 
@@ -71,13 +92,16 @@ export default function RoomDetails() {
   const [activePhoto, setActivePhoto] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [imageFailed, setImageFailed] = useState(false);
 
+  // Fetch room details
   const fetchRoom = async () => {
     try {
       setLoading(true);
       setError("");
       setRoom(null);
       setActivePhoto(0);
+      setImageFailed(false);
 
       const response = await fetch(
         `${API_URL}/api/rooms/${encodeURIComponent(id)}`
@@ -92,6 +116,7 @@ export default function RoomDetails() {
       setRoom(data.room);
     } catch (err) {
       console.error("Room Details API Error:", err);
+
       setError(err.message || "Unable to load room details.");
     } finally {
       setLoading(false);
@@ -102,10 +127,26 @@ export default function RoomDetails() {
     fetchRoom();
   }, [id]);
 
+  // Dynamic room images
   const images = Array.isArray(room?.images)
-    ? room.images.filter(Boolean)
+    ? room.images.filter(
+        (image) => typeof image === "string" && image.trim()
+      )
     : [];
 
+  const activeImage = images[activePhoto];
+
+  const optimizedActiveImage = getOptimizedImageUrl(
+    activeImage,
+    1400
+  );
+
+  // Reset image error when active photo changes
+  useEffect(() => {
+    setImageFailed(false);
+  }, [activePhoto, activeImage]);
+
+  // Dynamic facilities
   const facilities = Array.isArray(room?.facilities)
     ? room.facilities.filter((item) =>
         typeof item === "string"
@@ -116,6 +157,7 @@ export default function RoomDetails() {
 
   const roomIdentifier = room?.roomId || room?._id;
 
+  // Gallery navigation
   const nextPhoto = () => {
     if (!images.length) return;
 
@@ -130,6 +172,7 @@ export default function RoomDetails() {
     );
   };
 
+  // Room information
   const roomInfo = [
     {
       icon: Users,
@@ -174,7 +217,6 @@ export default function RoomDetails() {
         {!loading && error && (
           <section className="flex min-h-[75vh] items-center justify-center px-4 py-12">
             <div className="w-full max-w-md rounded-3xl border border-[#EAE5DA] bg-white p-8 text-center shadow-lg">
-
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F7F2E9]">
                 <AlertCircle size={34} className="text-[#B58A45]" />
               </div>
@@ -212,13 +254,11 @@ export default function RoomDetails() {
           <>
             {/* PREMIUM HERO */}
             <section className="relative overflow-hidden bg-[#20392B] px-4 py-12 sm:px-6 sm:py-16 md:px-10">
-
               <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#B58A45]/10 blur-3xl" />
 
               <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
 
               <div className="relative mx-auto max-w-6xl">
-
                 <Link
                   to="/rooms"
                   className="inline-flex items-center gap-2 text-xs font-medium text-white/65 transition hover:text-[#D7B77C]"
@@ -251,7 +291,6 @@ export default function RoomDetails() {
 
                   {/* QUICK ROOM INFO */}
                   <div className="mt-8 flex flex-wrap gap-3">
-
                     <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-white/80">
                       <Users size={16} className="text-[#D7B77C]" />
                       {room.guests || `${room.maxGuests || 2} Guests`}
@@ -273,7 +312,6 @@ export default function RoomDetails() {
                       <MapPin size={16} className="text-[#D7B77C]" />
                       Bamitha, Madhya Pradesh
                     </div>
-
                   </div>
                 </motion.div>
               </div>
@@ -293,24 +331,28 @@ export default function RoomDetails() {
                     transition={{ duration: 0.5 }}
                   >
                     <div className="group relative h-[270px] overflow-hidden rounded-3xl bg-[#EAE6DD] shadow-lg sm:h-[430px] md:h-[490px]">
-
-                      {images.length > 0 ? (
+                      {images.length > 0 && !imageFailed ? (
                         <>
                           <AnimatePresence mode="wait">
                             <motion.img
-                              key={images[activePhoto]}
-                              src={images[activePhoto]}
+                              key={optimizedActiveImage}
+                              src={optimizedActiveImage}
                               alt={`${room.name} photo ${activePhoto + 1}`}
+                              loading="lazy"
+                              decoding="async"
+                              fetchPriority="low"
                               initial={{ opacity: 0, scale: 1.04 }}
                               animate={{ opacity: 1, scale: 1 }}
                               exit={{ opacity: 0 }}
                               transition={{ duration: 0.35 }}
                               className="h-full w-full object-cover"
+                              onError={() => setImageFailed(true)}
                             />
                           </AnimatePresence>
 
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
 
+                          {/* GALLERY CONTROLS */}
                           {images.length > 1 && (
                             <>
                               <button
@@ -333,6 +375,7 @@ export default function RoomDetails() {
                             </>
                           )}
 
+                          {/* PHOTO COUNTER */}
                           <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-xs text-white backdrop-blur-md">
                             <ImageIcon size={14} />
                             Photo {activePhoto + 1} of {images.length}
@@ -348,7 +391,9 @@ export default function RoomDetails() {
                         <div className="flex h-full flex-col items-center justify-center gap-3 text-[#8A927F]">
                           <ImageIcon size={55} strokeWidth={1.2} />
                           <span className="text-sm">
-                            Room photos coming soon
+                            {images.length > 0
+                              ? "Unable to load photo"
+                              : "Room photos coming soon"}
                           </span>
                         </div>
                       )}
@@ -363,6 +408,7 @@ export default function RoomDetails() {
                             key={`${image}-${index}`}
                             onClick={() => setActivePhoto(index)}
                             aria-label={`Show photo ${index + 1}`}
+                            aria-pressed={activePhoto === index}
                             className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-28 ${
                               activePhoto === index
                                 ? "border-[#B58A45] opacity-100 shadow-md"
@@ -370,8 +416,10 @@ export default function RoomDetails() {
                             }`}
                           >
                             <img
-                              src={image}
+                              src={getOptimizedImageUrl(image, 240)}
                               alt={`${room.name} thumbnail ${index + 1}`}
+                              loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover"
                             />
                           </button>
@@ -403,7 +451,6 @@ export default function RoomDetails() {
 
                     {/* ROOM SPECIFICATIONS */}
                     <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-
                       {roomInfo.map((item) => {
                         const Icon = item.icon;
 
@@ -426,7 +473,6 @@ export default function RoomDetails() {
                           </div>
                         );
                       })}
-
                     </div>
                   </motion.div>
 
@@ -455,7 +501,6 @@ export default function RoomDetails() {
 
                     {facilities.length > 0 ? (
                       <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
-
                         {facilities.map((facility, index) => {
                           const facilityName =
                             typeof facility === "string"
@@ -484,7 +529,6 @@ export default function RoomDetails() {
                             </div>
                           );
                         })}
-
                       </div>
                     ) : (
                       <p className="mt-6 text-sm text-gray-400">
@@ -516,13 +560,11 @@ export default function RoomDetails() {
                       Enjoy a convenient stay while exploring the Khajuraho area.
                     </p>
                   </div>
-
                 </div>
 
                 {/* RIGHT BOOKING PANEL */}
                 <aside className="min-w-0">
                   <div className="lg:sticky lg:top-6">
-
                     <div className="overflow-hidden rounded-3xl border border-[#EAE5DA] bg-white shadow-[0_12px_40px_rgba(36,60,43,0.08)]">
 
                       {/* BOOKING CARD HEADER */}
@@ -541,7 +583,6 @@ export default function RoomDetails() {
                       </div>
 
                       <div className="p-5 sm:p-6">
-
                         {room.badge && (
                           <span className="inline-flex items-center gap-2 rounded-full bg-[#F5F1E8] px-3 py-2 text-[10px] font-bold text-[#987239]">
                             <Sparkles size={13} />
@@ -572,7 +613,6 @@ export default function RoomDetails() {
                         </h3>
 
                         <div className="mt-5 space-y-4">
-
                           <div className="flex items-center justify-between gap-3 text-xs">
                             <span className="text-gray-500">
                               Room Type
@@ -612,12 +652,11 @@ export default function RoomDetails() {
                               {getRoomSize(room.size)}
                             </span>
                           </div>
-
                         </div>
 
                         {/* BOOKING BUTTON */}
                         <Link
-                          to={`/booking?room=${encodeURIComponent(roomIdentifier)}`}
+                          to={`/booking?room=${encodeURIComponent(roomIdentifier || "")}`}
                           className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-[#294735] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-[#294735]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#B58A45]"
                         >
                           <CalendarDays size={18} />
@@ -645,7 +684,6 @@ export default function RoomDetails() {
                           <ArrowLeft size={14} />
                           Explore Other Rooms
                         </Link>
-
                       </div>
                     </div>
 
@@ -667,17 +705,14 @@ export default function RoomDetails() {
                         </div>
                       </div>
                     </div>
-
                   </div>
                 </aside>
-
               </div>
             </section>
 
             {/* BOTTOM CTA */}
             <section className="px-4 pb-14 sm:px-6 md:px-10">
               <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[#20392B] px-6 py-10 text-center sm:px-10 sm:py-12">
-
                 <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-[#B58A45]/10 blur-3xl" />
 
                 <div className="relative">

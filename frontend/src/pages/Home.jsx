@@ -16,13 +16,13 @@ import {
 
 import { Link } from "react-router-dom";
 
-// Existing Images
-import bedroom from "../assets/images/room-bedroom.webp";
+// Optimized Images
+import bedroom from "../assets/images/room-bedroom-optimized.webp";
+import corridor from "../assets/images/corridor-optimized.webp";
 import staircase from "../assets/images/staircase.webp";
-import corridor from "../assets/images/corridor.webp";
 
-// New Gallery Images
-import deluxeBedroom1 from "../assets/images/deluxe-bedroom-orange-01.png";
+// Other Gallery Images
+import deluxeBedroom1 from "../assets/images/deluxe-bedroom-orange-01-optimized.webp";
 import deluxeBedroom2 from "../assets/images/deluxe-bedroom-orange-02.png";
 import receptionLobby from "../assets/images/premium-reception-lobby-01.png";
 
@@ -102,6 +102,7 @@ function AccommodationSection() {
                     src={room.image}
                     alt={room.title}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
 
@@ -234,6 +235,7 @@ function PropertyGallery() {
                 src={item.src}
                 alt={item.title}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
 
