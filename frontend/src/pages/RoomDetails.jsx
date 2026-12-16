@@ -1,0 +1,712 @@
+
+import { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BedDouble,
+  Users,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  CalendarDays,
+  MapPin,
+  Sparkles,
+  LoaderCircle,
+  AlertCircle,
+  Image as ImageIcon,
+  RefreshCw,
+  Ruler,
+  Wifi,
+  Tv,
+  Wind,
+  Bath,
+  Coffee,
+  ShieldCheck,
+  Star,
+  Clock,
+} from "lucide-react";
+
+import Navbar from "../components/common/Navbar";
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
+const money = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Number(value) || 0);
+
+const getFacilityIcon = (name = "") => {
+  const value = name.toLowerCase();
+
+  if (value.includes("wifi") || value.includes("internet")) return Wifi;
+  if (value.includes("tv") || value.includes("television")) return Tv;
+  if (value.includes("air") || value.includes("ac")) return Wind;
+  if (value.includes("bath") || value.includes("water")) return Bath;
+  if (value.includes("coffee") || value.includes("tea")) return Coffee;
+  if (value.includes("bed")) return BedDouble;
+
+  return CheckCircle2;
+};
+
+const getRoomSize = (size) => {
+  if (!size) return "Not specified";
+
+  const value = String(size).trim();
+
+  if (value.toLowerCase().includes("sq")) return value;
+
+  return `${value} sq.ft.`;
+};
+
+export default function RoomDetails() {
+  const { id } = useParams();
+
+  const [room, setRoom] = useState(null);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const fetchRoom = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      setRoom(null);
+      setActivePhoto(0);
+
+      const response = await fetch(
+        `${API_URL}/api/rooms/${encodeURIComponent(id)}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Room not found.");
+      }
+
+      setRoom(data.room);
+    } catch (err) {
+      console.error("Room Details API Error:", err);
+      setError(err.message || "Unable to load room details.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRoom();
+  }, [id]);
+
+  const images = Array.isArray(room?.images)
+    ? room.images.filter(Boolean)
+    : [];
+
+  const facilities = Array.isArray(room?.facilities)
+    ? room.facilities.filter((item) =>
+        typeof item === "string"
+          ? item.trim()
+          : item?.name?.trim()
+      )
+    : [];
+
+  const roomIdentifier = room?.roomId || room?._id;
+
+  const nextPhoto = () => {
+    if (!images.length) return;
+
+    setActivePhoto((current) => (current + 1) % images.length);
+  };
+
+  const previousPhoto = () => {
+    if (!images.length) return;
+
+    setActivePhoto(
+      (current) => (current - 1 + images.length) % images.length
+    );
+  };
+
+  const roomInfo = [
+    {
+      icon: Users,
+      label: "Guest Capacity",
+      value: room?.guests || `${room?.maxGuests || 2} Guests`,
+    },
+    {
+      icon: BedDouble,
+      label: "Bedding",
+      value: room?.beds || "Not specified",
+    },
+    {
+      icon: Ruler,
+      label: "Room Size",
+      value: getRoomSize(room?.size),
+    },
+  ];
+
+  return (
+    <>
+      <Navbar />
+
+      <main className="min-h-screen bg-[#FAF9F5]">
+
+        {/* LOADING */}
+        {loading && (
+          <div className="flex min-h-[75vh] flex-col items-center justify-center gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#294735]/5">
+              <LoaderCircle
+                size={35}
+                className="animate-spin text-[#B58A45]"
+              />
+            </div>
+
+            <p className="text-sm font-medium text-[#294735]">
+              Preparing your room details...
+            </p>
+          </div>
+        )}
+
+        {/* ERROR */}
+        {!loading && error && (
+          <section className="flex min-h-[75vh] items-center justify-center px-4 py-12">
+            <div className="w-full max-w-md rounded-3xl border border-[#EAE5DA] bg-white p-8 text-center shadow-lg">
+
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F7F2E9]">
+                <AlertCircle size={34} className="text-[#B58A45]" />
+              </div>
+
+              <h2 className="mt-5 font-serif text-3xl text-[#294735]">
+                Room Not Available
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-gray-500">
+                {error}
+              </p>
+
+              <button
+                type="button"
+                onClick={fetchRoom}
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#294735] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#B58A45]"
+              >
+                <RefreshCw size={16} />
+                Try Again
+              </button>
+
+              <Link
+                to="/rooms"
+                className="mt-5 flex items-center justify-center gap-2 text-xs font-semibold text-[#987239] hover:text-[#294735]"
+              >
+                <ArrowLeft size={15} />
+                Back to All Rooms
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {/* ROOM DETAILS */}
+        {!loading && !error && room && (
+          <>
+            {/* PREMIUM HERO */}
+            <section className="relative overflow-hidden bg-[#20392B] px-4 py-12 sm:px-6 sm:py-16 md:px-10">
+
+              <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#B58A45]/10 blur-3xl" />
+
+              <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-white/5 blur-3xl" />
+
+              <div className="relative mx-auto max-w-6xl">
+
+                <Link
+                  to="/rooms"
+                  className="inline-flex items-center gap-2 text-xs font-medium text-white/65 transition hover:text-[#D7B77C]"
+                >
+                  <ArrowLeft size={16} />
+                  Back to Rooms
+                </Link>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 25 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="mt-9"
+                >
+                  {room.subtitle && (
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#D7B77C]/30 bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#D7B77C]">
+                      <Sparkles size={13} />
+                      {room.subtitle}
+                    </span>
+                  )}
+
+                  <h1 className="mt-5 max-w-3xl font-serif text-4xl font-medium leading-tight text-white sm:text-5xl md:text-6xl">
+                    {room.name}
+                  </h1>
+
+                  <p className="mt-4 max-w-2xl text-sm leading-7 text-white/60">
+                    {room.description ||
+                      "Discover comfort and a relaxing stay at our homestay."}
+                  </p>
+
+                  {/* QUICK ROOM INFO */}
+                  <div className="mt-8 flex flex-wrap gap-3">
+
+                    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-white/80">
+                      <Users size={16} className="text-[#D7B77C]" />
+                      {room.guests || `${room.maxGuests || 2} Guests`}
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-white/80">
+                      <BedDouble size={16} className="text-[#D7B77C]" />
+                      {room.beds || "Bed details not specified"}
+                    </div>
+
+                    {room.size && (
+                      <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-white/80">
+                        <Ruler size={16} className="text-[#D7B77C]" />
+                        {getRoomSize(room.size)}
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-white/80">
+                      <MapPin size={16} className="text-[#D7B77C]" />
+                      Bamitha, Madhya Pradesh
+                    </div>
+
+                  </div>
+                </motion.div>
+              </div>
+            </section>
+
+            {/* MAIN CONTENT */}
+            <section className="px-4 py-8 sm:px-6 sm:py-12 md:px-10">
+              <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.55fr_0.75fr]">
+
+                {/* LEFT CONTENT */}
+                <div className="min-w-0">
+
+                  {/* PHOTO GALLERY */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                  >
+                    <div className="group relative h-[270px] overflow-hidden rounded-3xl bg-[#EAE6DD] shadow-lg sm:h-[430px] md:h-[490px]">
+
+                      {images.length > 0 ? (
+                        <>
+                          <AnimatePresence mode="wait">
+                            <motion.img
+                              key={images[activePhoto]}
+                              src={images[activePhoto]}
+                              alt={`${room.name} photo ${activePhoto + 1}`}
+                              initial={{ opacity: 0, scale: 1.04 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 0.35 }}
+                              className="h-full w-full object-cover"
+                            />
+                          </AnimatePresence>
+
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
+
+                          {images.length > 1 && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={previousPhoto}
+                                aria-label="Previous photo"
+                                className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#294735] shadow-lg transition hover:scale-105 hover:bg-[#D7B77C]"
+                              >
+                                <ChevronLeft size={22} />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={nextPhoto}
+                                aria-label="Next photo"
+                                className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#294735] shadow-lg transition hover:scale-105 hover:bg-[#D7B77C]"
+                              >
+                                <ChevronRight size={22} />
+                              </button>
+                            </>
+                          )}
+
+                          <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-xs text-white backdrop-blur-md">
+                            <ImageIcon size={14} />
+                            Photo {activePhoto + 1} of {images.length}
+                          </div>
+
+                          {room.badge && (
+                            <span className="absolute right-4 top-4 rounded-full bg-[#294735]/90 px-4 py-2 text-[10px] font-bold text-white shadow-lg">
+                              {room.badge}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <div className="flex h-full flex-col items-center justify-center gap-3 text-[#8A927F]">
+                          <ImageIcon size={55} strokeWidth={1.2} />
+                          <span className="text-sm">
+                            Room photos coming soon
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* THUMBNAILS */}
+                    {images.length > 1 && (
+                      <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
+                        {images.map((image, index) => (
+                          <button
+                            type="button"
+                            key={`${image}-${index}`}
+                            onClick={() => setActivePhoto(index)}
+                            aria-label={`Show photo ${index + 1}`}
+                            className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition sm:h-20 sm:w-28 ${
+                              activePhoto === index
+                                ? "border-[#B58A45] opacity-100 shadow-md"
+                                : "border-transparent opacity-60 hover:opacity-100"
+                            }`}
+                          >
+                            <img
+                              src={image}
+                              alt={`${room.name} thumbnail ${index + 1}`}
+                              className="h-full w-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+
+                  {/* ROOM OVERVIEW */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="mt-8 rounded-3xl border border-[#EAE5DA] bg-white p-5 shadow-sm sm:p-8"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#B58A45]">
+                      Room Overview
+                    </span>
+
+                    <h2 className="mt-3 font-serif text-3xl text-[#294735]">
+                      Experience a Comfortable Stay
+                    </h2>
+
+                    <p className="mt-4 whitespace-pre-line text-sm leading-8 text-gray-500">
+                      {room.longDescription ||
+                        room.description ||
+                        "Room details will be updated soon."}
+                    </p>
+
+                    {/* ROOM SPECIFICATIONS */}
+                    <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+
+                      {roomInfo.map((item) => {
+                        const Icon = item.icon;
+
+                        return (
+                          <div
+                            key={item.label}
+                            className="rounded-2xl border border-[#EEEAE2] bg-[#F8F8F3] p-4 transition hover:border-[#D7B77C] hover:bg-[#F5F3EA]"
+                          >
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#B58A45] shadow-sm">
+                              <Icon size={21} />
+                            </div>
+
+                            <p className="mt-4 text-[10px] font-medium uppercase tracking-wider text-gray-400">
+                              {item.label}
+                            </p>
+
+                            <p className="mt-1 text-sm font-bold text-[#294735]">
+                              {item.value}
+                            </p>
+                          </div>
+                        );
+                      })}
+
+                    </div>
+                  </motion.div>
+
+                  {/* FACILITIES */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="mt-6 rounded-3xl border border-[#EAE5DA] bg-white p-5 shadow-sm sm:p-8"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F1E8] text-[#B58A45]">
+                        <Sparkles size={21} />
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B58A45]">
+                          Comfort & Convenience
+                        </span>
+
+                        <h2 className="mt-1 font-serif text-2xl text-[#294735]">
+                          Room Facilities
+                        </h2>
+                      </div>
+                    </div>
+
+                    {facilities.length > 0 ? (
+                      <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                        {facilities.map((facility, index) => {
+                          const facilityName =
+                            typeof facility === "string"
+                              ? facility
+                              : facility.name;
+
+                          const Icon = getFacilityIcon(facilityName);
+
+                          return (
+                            <div
+                              key={`${facilityName}-${index}`}
+                              className="group flex items-center gap-3 rounded-xl border border-[#EEEAE2] bg-[#FAFAF7] p-4 transition hover:border-[#D7B77C] hover:bg-[#F7F5ED]"
+                            >
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#B58A45] shadow-sm transition group-hover:bg-[#294735] group-hover:text-white">
+                                <Icon size={19} />
+                              </div>
+
+                              <span className="text-sm font-medium text-[#405B43]">
+                                {facilityName}
+                              </span>
+
+                              <CheckCircle2
+                                size={16}
+                                className="ml-auto shrink-0 text-[#B58A45]"
+                              />
+                            </div>
+                          );
+                        })}
+
+                      </div>
+                    ) : (
+                      <p className="mt-6 text-sm text-gray-400">
+                        Facilities will be updated soon.
+                      </p>
+                    )}
+                  </motion.div>
+
+                  {/* LOCATION INFORMATION */}
+                  <div className="mt-6 rounded-3xl border border-[#EAE5DA] bg-white p-5 sm:p-7">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5F1E8] text-[#B58A45]">
+                        <MapPin size={21} />
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B58A45]">
+                          Find Us
+                        </span>
+
+                        <h2 className="mt-1 font-serif text-2xl text-[#294735]">
+                          Our Location
+                        </h2>
+                      </div>
+                    </div>
+
+                    <p className="mt-4 text-sm leading-7 text-gray-500">
+                      Bamitha, Madhya Pradesh, India.
+                      Enjoy a convenient stay while exploring the Khajuraho area.
+                    </p>
+                  </div>
+
+                </div>
+
+                {/* RIGHT BOOKING PANEL */}
+                <aside className="min-w-0">
+                  <div className="lg:sticky lg:top-6">
+
+                    <div className="overflow-hidden rounded-3xl border border-[#EAE5DA] bg-white shadow-[0_12px_40px_rgba(36,60,43,0.08)]">
+
+                      {/* BOOKING CARD HEADER */}
+                      <div className="bg-[#294735] p-6 text-white">
+                        <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#D7B77C]">
+                          Your Stay
+                        </span>
+
+                        <h2 className="mt-2 font-serif text-2xl">
+                          Book This Room
+                        </h2>
+
+                        <p className="mt-2 text-xs leading-6 text-white/60">
+                          Make your stay at our homestay memorable.
+                        </p>
+                      </div>
+
+                      <div className="p-5 sm:p-6">
+
+                        {room.badge && (
+                          <span className="inline-flex items-center gap-2 rounded-full bg-[#F5F1E8] px-3 py-2 text-[10px] font-bold text-[#987239]">
+                            <Sparkles size={13} />
+                            {room.badge}
+                          </span>
+                        )}
+
+                        {/* PRICE */}
+                        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-400">
+                          Starting Price / Night
+                        </p>
+
+                        <div className="mt-1 flex items-end gap-2">
+                          <h3 className="font-serif text-4xl font-bold text-[#294735]">
+                            {money(room.price)}
+                          </h3>
+
+                          <span className="pb-1 text-xs text-gray-400">
+                            / night
+                          </span>
+                        </div>
+
+                        <div className="my-6 border-t border-dashed border-[#E5DFD2]" />
+
+                        {/* SUMMARY */}
+                        <h3 className="text-sm font-bold text-[#294735]">
+                          Room Summary
+                        </h3>
+
+                        <div className="mt-5 space-y-4">
+
+                          <div className="flex items-center justify-between gap-3 text-xs">
+                            <span className="text-gray-500">
+                              Room Type
+                            </span>
+
+                            <span className="text-right font-semibold text-[#294735]">
+                              {room.name}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 text-xs">
+                            <span className="text-gray-500">
+                              Guest Capacity
+                            </span>
+
+                            <span className="text-right font-semibold text-[#294735]">
+                              {room.guests || `${room.maxGuests || 2} Guests`}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 text-xs">
+                            <span className="text-gray-500">
+                              Bed Type
+                            </span>
+
+                            <span className="text-right font-semibold text-[#294735]">
+                              {room.beds || "Not specified"}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 text-xs">
+                            <span className="text-gray-500">
+                              Room Size
+                            </span>
+
+                            <span className="text-right font-semibold text-[#294735]">
+                              {getRoomSize(room.size)}
+                            </span>
+                          </div>
+
+                        </div>
+
+                        {/* BOOKING BUTTON */}
+                        <Link
+                          to={`/booking?room=${encodeURIComponent(roomIdentifier)}`}
+                          className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-[#294735] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-[#294735]/15 transition duration-300 hover:-translate-y-0.5 hover:bg-[#B58A45]"
+                        >
+                          <CalendarDays size={18} />
+                          Book This Room
+                          <ArrowRight size={17} />
+                        </Link>
+
+                        {/* BOOKING NOTE */}
+                        <div className="mt-5 flex items-start gap-2 rounded-xl bg-[#F7F6F0] p-3">
+                          <ShieldCheck
+                            size={17}
+                            className="mt-0.5 shrink-0 text-[#B58A45]"
+                          />
+
+                          <p className="text-[10px] leading-5 text-gray-500">
+                            Booking enquiry is subject to room availability
+                            and confirmation by the property.
+                          </p>
+                        </div>
+
+                        <Link
+                          to="/rooms"
+                          className="mt-5 flex items-center justify-center gap-2 text-xs font-bold text-[#987239] transition hover:text-[#294735]"
+                        >
+                          <ArrowLeft size={14} />
+                          Explore Other Rooms
+                        </Link>
+
+                      </div>
+                    </div>
+
+                    {/* SUPPORT CARD */}
+                    <div className="mt-5 rounded-2xl border border-[#EAE5DA] bg-white p-5">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F1E8] text-[#B58A45]">
+                          <Clock size={19} />
+                        </div>
+
+                        <div>
+                          <h3 className="text-sm font-bold text-[#294735]">
+                            Need Assistance?
+                          </h3>
+
+                          <p className="mt-1 text-[10px] text-gray-400">
+                            Contact us for booking enquiries.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </aside>
+
+              </div>
+            </section>
+
+            {/* BOTTOM CTA */}
+            <section className="px-4 pb-14 sm:px-6 md:px-10">
+              <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[#20392B] px-6 py-10 text-center sm:px-10 sm:py-12">
+
+                <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-[#B58A45]/10 blur-3xl" />
+
+                <div className="relative">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#D7B77C]">
+                    Discover Your Stay
+                  </span>
+
+                  <h2 className="mt-3 font-serif text-3xl text-white sm:text-4xl">
+                    Make Your Visit Memorable
+                  </h2>
+
+                  <p className="mx-auto mt-3 max-w-xl text-xs leading-6 text-white/60 sm:text-sm">
+                    Explore our rooms and plan your comfortable stay
+                    near the beautiful destination of Khajuraho.
+                  </p>
+
+                  <Link
+                    to="/rooms"
+                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#D7B77C] px-7 py-3.5 text-sm font-bold text-[#20392B] transition hover:bg-white"
+                  >
+                    Explore All Rooms
+                    <ArrowRight size={17} />
+                  </Link>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+    </>
+  );
+}
