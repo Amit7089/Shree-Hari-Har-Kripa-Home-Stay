@@ -3,16 +3,15 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, MapPin, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import exterior from "../../assets/images/homestay-exterior.webp";
-import bedroom from "../../assets/images/room-bedroom.webp";
-import corridor from "../../assets/images/corridor.webp";
+// Correct Image Imports
+import exterior from "../../assets/images/homestay-exterior-optimized.webp";
+import bedroom from "../../assets/images/room-bedroom-optimized.webp";
+import corridor from "../../assets/images/corridor-optimized.webp";
 
 export default function AboutSection() {
   return (
     <section className="bg-[#FAF9F6] py-20 md:py-28 overflow-hidden">
-
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 lg:px-16">
-
         <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
 
           {/* LEFT IMAGE COMPOSITION */}
@@ -23,7 +22,6 @@ export default function AboutSection() {
             transition={{ duration: 0.8 }}
             className="relative"
           >
-
             <div className="grid grid-cols-[1.15fr_0.85fr] gap-4 items-end">
 
               {/* Main Image */}
@@ -46,7 +44,6 @@ export default function AboutSection() {
 
               {/* Secondary Images */}
               <div className="flex flex-col gap-4 pb-5">
-
                 <img
                   src={bedroom}
                   alt="Home stay bedroom"
@@ -58,14 +55,11 @@ export default function AboutSection() {
                   alt="Home stay interior corridor"
                   className="w-full h-[175px] md:h-[235px] object-cover rounded-lg"
                 />
-
               </div>
-
             </div>
 
             {/* Decorative Element */}
             <div className="absolute -top-5 -left-5 w-24 h-24 border-l border-t border-[#B58A45]/60 -z-0" />
-
           </motion.div>
 
           {/* RIGHT CONTENT */}
@@ -76,7 +70,6 @@ export default function AboutSection() {
             transition={{ duration: 0.8 }}
             className="relative"
           >
-
             <div className="flex items-center gap-3 mb-7">
               <span className="w-10 h-[1px] bg-[#B58A45]" />
               <span className="text-xs uppercase tracking-[3px] font-semibold text-[#A98149]">
@@ -107,7 +100,6 @@ export default function AboutSection() {
 
             {/* FEATURES */}
             <div className="mt-9 space-y-5">
-
               <div className="flex items-center gap-4">
                 <CheckCircle2
                   size={21}
@@ -137,12 +129,10 @@ export default function AboutSection() {
                   Direct Booking Enquiry
                 </span>
               </div>
-
             </div>
 
             {/* CTA */}
             <div className="mt-11 flex flex-wrap items-center gap-7">
-
               <Link
                 to="/about"
                 className="group flex items-center gap-4 bg-[#294735] text-white px-7 py-4 hover:bg-[#1D3527] transition duration-300"
@@ -158,15 +148,10 @@ export default function AboutSection() {
                 <MapPin size={17} className="text-[#B58A45]" />
                 Bamitha, India
               </div>
-
             </div>
-
           </motion.div>
-
         </div>
-
       </div>
-
     </section>
   );
 }
