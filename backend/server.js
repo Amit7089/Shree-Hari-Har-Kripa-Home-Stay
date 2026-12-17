@@ -14,19 +14,35 @@ dotenv.config();
 
 const app = express();
 
+// Allowed Frontend URLs
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://shree-hari-har-kripa.vercel.app",
+  process.env.CLIENT_URL
+].filter(Boolean);
+
 // CORS Configuration
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        console.log("Blocked by CORS:", origin);
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
   })
 );
 
-// Body Parser Middleware
+// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health Check Route
+// Health Check
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -34,21 +50,28 @@ app.get("/", (req, res) => {
   });
 });
 
-// Booking API Routes
+// API Routes
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/rooms", roomRoutes);
 app.use("/api/reviews", reviewRoutes);
-// Guest Records API Routes
 app.use("/api/guest-records", guestRecordRoutes);
-
-// Admin API Routes
 app.use("/api/admin", adminRoutes);
 
-// Not Found Route
+// Not Found
 app.use((req, res) => {
   res.status(404).json({
     success: false,
     message: "API route not found.",
+  });
+});
+
+// Error Handler
+app.use((err, req, res, next) => {
+  console.error("Server Error:", err.message);
+
+  res.status(500).json({
+    success: false,
+    message: err.message || "Internal Server Error"
   });
 });
 
@@ -63,6 +86,7 @@ const startServer = async () => {
       console.log("------------------------------------");
       console.log("Shree Hari Har Kripa Home Stay API");
       console.log(`Server running on port ${PORT}`);
+      console.log("Allowed Origins:", allowedOrigins);
       console.log("MongoDB connection ready");
       console.log("------------------------------------");
     });
