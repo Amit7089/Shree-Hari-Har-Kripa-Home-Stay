@@ -56,6 +56,10 @@ const roomSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    imagePublicIds: {
+  type: [String],
+  default: [],
+},
     facilities: {
       type: [{ name: String }],
       default: [],

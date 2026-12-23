@@ -5,15 +5,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus, Search, BedDouble, Users, IndianRupee, Pencil, Trash2,
   X, ImagePlus, Wifi, Wind, Tv, Bath, Coffee, CheckCircle2,
-  Eye, EyeOff, RefreshCw, LogOut, Save, Camera,
+  Eye, EyeOff, RefreshCw, LogOut, Save, Camera, UploadCloud,
   LayoutDashboard, CalendarDays, ChevronRight, House, Menu,
   Image, Sparkles, Check, AlertCircle, ChevronDown,
-  MessageSquare, MapPin, Maximize2, Armchair,
+  MessageSquare, Maximize2, Armchair,
 } from "lucide-react";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/$/, "");
+
+const MAX_IMAGES = 10;
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
 const emptyForm = {
   roomId: "",
@@ -28,6 +31,7 @@ const emptyForm = {
   badge: "",
   size: "",
   images: [],
+  imagePublicIds: [],
   facilities: [],
   isAvailable: true,
 };
@@ -70,17 +74,29 @@ export default function AdminRooms() {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
+
   const [form, setForm] = useState(emptyForm);
   const [imageInput, setImageInput] = useState("");
+  const [selectedFiles, setSelectedFiles] = useState([]);
+
   const [mobileMenu, setMobileMenu] = useState(false);
 
   const getToken = () => sessionStorage.getItem("adminToken");
+
+  const handleUnauthorized = () => {
+    sessionStorage.removeItem("adminToken");
+    sessionStorage.removeItem("adminInfo");
+    navigate("/admin/login", { replace: true });
+  };
 
   const fetchRooms = useCallback(async () => {
     const token = getToken();
@@ -93,18 +109,19 @@ export default function AdminRooms() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/api/rooms/admin/all`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await fetch(
+        `${API_URL}/api/rooms/admin/all`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       const data = await response.json();
 
       if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem("adminToken");
-        sessionStorage.removeItem("adminInfo");
-        navigate("/admin/login", { replace: true });
+        handleUnauthorized();
         return;
       }
 
@@ -123,6 +140,15 @@ export default function AdminRooms() {
   useEffect(() => {
     fetchRooms();
   }, [fetchRooms]);
+
+  // Clean up temporary local image previews
+  useEffect(() => {
+    return () => {
+      selectedFiles.forEach((item) => {
+        URL.revokeObjectURL(item.preview);
+      });
+    };
+  }, [selectedFiles]);
 
   const stats = useMemo(() => ({
     total: rooms.length,
@@ -152,11 +178,22 @@ export default function AdminRooms() {
     setError("");
 
     window.setTimeout(() => {
-      setSuccess((current) => current === message ? "" : current);
+      setSuccess((current) =>
+        current === message ? "" : current
+      );
     }, 4500);
   };
 
+  const clearSelectedFiles = () => {
+    selectedFiles.forEach((item) => {
+      URL.revokeObjectURL(item.preview);
+    });
+
+    setSelectedFiles([]);
+  };
+
   const openAddModal = () => {
+    clearSelectedFiles();
     setEditingId(null);
     setForm({ ...emptyForm });
     setImageInput("");
@@ -165,6 +202,16 @@ export default function AdminRooms() {
   };
 
   const openEditModal = (room) => {
+    clearSelectedFiles();
+
+    const images = Array.isArray(room.images)
+      ? room.images
+      : [];
+
+    const publicIds = Array.isArray(room.imagePublicIds)
+      ? room.imagePublicIds
+      : [];
+
     setEditingId(room._id);
 
     setForm({
@@ -179,7 +226,10 @@ export default function AdminRooms() {
       beds: room.beds || "1 Double Bed",
       badge: room.badge || "",
       size: room.size || "",
-      images: Array.isArray(room.images) ? room.images : [],
+      images,
+      imagePublicIds: images.map(
+        (_, index) => publicIds[index] || ""
+      ),
       facilities: Array.isArray(room.facilities)
         ? room.facilities.map((item) =>
             typeof item === "string" ? item : item.name
@@ -194,16 +244,23 @@ export default function AdminRooms() {
   };
 
   const closeModal = () => {
-    if (saving) return;
+    if (saving || uploading) return;
+
+    clearSelectedFiles();
     setModalOpen(false);
     setError("");
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
+  // Add existing public image URL
   const addImage = () => {
     const url = imageInput.trim();
 
@@ -221,9 +278,15 @@ export default function AdminRooms() {
         return;
       }
 
+      if (form.images.length + selectedFiles.length >= MAX_IMAGES) {
+        setError(`Maximum ${MAX_IMAGES} photos are allowed.`);
+        return;
+      }
+
       setForm((prev) => ({
         ...prev,
         images: [...prev.images, url],
+        imagePublicIds: [...prev.imagePublicIds, ""],
       }));
 
       setImageInput("");
@@ -233,11 +296,66 @@ export default function AdminRooms() {
     }
   };
 
+  // Select local images
+  const handleFileSelect = (e) => {
+    const files = Array.from(e.target.files || []);
+
+    if (!files.length) return;
+
+    const remaining = MAX_IMAGES - form.images.length - selectedFiles.length;
+
+    if (files.length > remaining) {
+      setError(`You can select only ${remaining} more photo(s).`);
+      e.target.value = "";
+      return;
+    }
+
+    const validFiles = [];
+
+    for (const file of files) {
+      if (!file.type.startsWith("image/")) {
+        setError(`${file.name} is not a valid image.`);
+        continue;
+      }
+
+      if (file.size > MAX_IMAGE_SIZE) {
+        setError(`${file.name} is larger than 5 MB.`);
+        continue;
+      }
+
+      validFiles.push({
+        file,
+        preview: URL.createObjectURL(file),
+      });
+    }
+
+    setSelectedFiles((prev) => [...prev, ...validFiles]);
+    setError("");
+    e.target.value = "";
+  };
+
+  // Remove existing URL or uploaded image
   const removeImage = (index) => {
     setForm((prev) => ({
       ...prev,
       images: prev.images.filter((_, i) => i !== index),
+      imagePublicIds: prev.imagePublicIds.filter(
+        (_, i) => i !== index
+      ),
     }));
+  };
+
+  // Remove a newly selected local image
+  const removeSelectedFile = (index) => {
+    setSelectedFiles((prev) => {
+      const item = prev[index];
+
+      if (item) {
+        URL.revokeObjectURL(item.preview);
+      }
+
+      return prev.filter((_, i) => i !== index);
+    });
   };
 
   const toggleFacility = (facility) => {
@@ -247,6 +365,53 @@ export default function AdminRooms() {
         ? prev.facilities.filter((item) => item !== facility)
         : [...prev.facilities, facility],
     }));
+  };
+
+  // Upload local files to Cloudinary
+  const uploadImages = async (token) => {
+    if (!selectedFiles.length) {
+      return {
+        images: [],
+        imagePublicIds: [],
+      };
+    }
+
+    const formData = new FormData();
+
+    selectedFiles.forEach((item) => {
+      formData.append("images", item.file);
+    });
+
+    const response = await fetch(
+      `${API_URL}/api/rooms/upload`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401 || response.status === 403) {
+      handleUnauthorized();
+      throw new Error("Admin session expired. Please login again.");
+    }
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Cloudinary upload failed.");
+    }
+
+    if (!Array.isArray(data.images)) {
+      throw new Error("Invalid image upload response.");
+    }
+
+    return {
+      images: data.images.map((item) => item.url),
+      imagePublicIds: data.images.map((item) => item.publicId),
+    };
   };
 
   const handleSubmit = async (e) => {
@@ -269,7 +434,7 @@ export default function AdminRooms() {
       return;
     }
 
-    if (!form.images.length) {
+    if (!form.images.length && !selectedFiles.length) {
       setError("Please add at least one room photo.");
       return;
     }
@@ -289,18 +454,44 @@ export default function AdminRooms() {
       return;
     }
 
-    const payload = {
-      ...form,
-      roomId: form.roomId.trim().toLowerCase(),
-      name: form.name.trim(),
-      price: Number(form.price),
-      maxGuests: Number(form.maxGuests),
-      facilities: form.facilities.map((name) => ({ name })),
-    };
-
     try {
       setSaving(true);
       setError("");
+
+      let uploaded = {
+        images: [],
+        imagePublicIds: [],
+      };
+
+      // Upload selected images first
+      if (selectedFiles.length) {
+        setUploading(true);
+
+        uploaded = await uploadImages(token);
+
+        setUploading(false);
+      }
+
+      const finalImages = [
+        ...form.images,
+        ...uploaded.images,
+      ];
+
+      const finalPublicIds = [
+        ...form.imagePublicIds,
+        ...uploaded.imagePublicIds,
+      ];
+
+      const payload = {
+        ...form,
+        roomId: form.roomId.trim().toLowerCase(),
+        name: form.name.trim(),
+        price: Number(form.price),
+        maxGuests: Number(form.maxGuests),
+        images: finalImages,
+        imagePublicIds: finalPublicIds,
+        facilities: form.facilities.map((name) => ({ name })),
+      };
 
       const response = await fetch(
         editingId
@@ -319,9 +510,7 @@ export default function AdminRooms() {
       const data = await response.json();
 
       if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem("adminToken");
-        sessionStorage.removeItem("adminInfo");
-        navigate("/admin/login", { replace: true });
+        handleUnauthorized();
         return;
       }
 
@@ -329,6 +518,7 @@ export default function AdminRooms() {
         throw new Error(data.message || "Unable to save room.");
       }
 
+      clearSelectedFiles();
       setModalOpen(false);
       setForm({ ...emptyForm });
 
@@ -343,6 +533,7 @@ export default function AdminRooms() {
       setError(err.message || "Unable to save room.");
     } finally {
       setSaving(false);
+      setUploading(false);
     }
   };
 
@@ -357,23 +548,24 @@ export default function AdminRooms() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/api/rooms/${room._id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          isAvailable: !room.isAvailable,
-        }),
-      });
+      const response = await fetch(
+        `${API_URL}/api/rooms/${room._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            isAvailable: !room.isAvailable,
+          }),
+        }
+      );
 
       const data = await response.json();
 
       if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem("adminToken");
-        sessionStorage.removeItem("adminInfo");
-        navigate("/admin/login", { replace: true });
+        handleUnauthorized();
         return;
       }
 
@@ -408,19 +600,20 @@ export default function AdminRooms() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/api/rooms/${room._id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await fetch(
+        `${API_URL}/api/rooms/${room._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       const data = await response.json();
 
       if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem("adminToken");
-        sessionStorage.removeItem("adminInfo");
-        navigate("/admin/login", { replace: true });
+        handleUnauthorized();
         return;
       }
 
@@ -480,9 +673,7 @@ export default function AdminRooms() {
           <ChevronRight size={16} className="ml-auto" />
         </button>
 
-        <button
-          className="mb-2 flex w-full items-center gap-3 rounded-xl bg-[#D7B77C] px-4 py-3 text-sm font-bold text-[#20392B] shadow-lg"
-        >
+        <button className="mb-2 flex w-full items-center gap-3 rounded-xl bg-[#D7B77C] px-4 py-3 text-sm font-bold text-[#20392B] shadow-lg">
           <BedDouble size={19} />
           Room Management
           <ChevronRight size={16} className="ml-auto" />
@@ -970,7 +1161,6 @@ export default function AdminRooms() {
                       )}
                     </div>
 
-                    {/* Additional Information */}
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <div className="flex items-center gap-2 rounded-xl bg-[#F7F7F2] p-3">
                         <Armchair size={16} className="shrink-0 text-[#9A7136]" />
@@ -1028,7 +1218,6 @@ export default function AdminRooms() {
             </div>
           )}
 
-          {/* Footer */}
           <footer className="mt-9 border-t border-[#E9E7DF] py-5 text-center text-xs text-gray-400">
             © {new Date().getFullYear()} Shree Hari Har Kripa Home Stay · Admin Panel
           </footer>
@@ -1075,7 +1264,7 @@ export default function AdminRooms() {
 
                 <button
                   onClick={closeModal}
-                  disabled={saving}
+                  disabled={saving || uploading}
                   className="rounded-xl bg-white/10 p-2.5 transition hover:bg-white/20 disabled:opacity-50"
                   aria-label="Close form"
                 >
@@ -1294,36 +1483,73 @@ export default function AdminRooms() {
                         Room Gallery
                       </h3>
                       <p className="text-xs text-gray-400">
-                        Add multiple public image URLs
+                        Upload multiple photos directly to Cloudinary
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-2 sm:flex-row">
-                    <input
-                      value={imageInput}
-                      onChange={(e) => setImageInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          addImage();
-                        }
-                      }}
-                      placeholder="Paste image URL (https://...)"
-                      className={inputClass}
-                    />
+                  {/* File Upload */}
+                  <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C9D4C9] bg-[#F7F9F5] px-5 py-8 text-center transition hover:border-[#294735] hover:bg-[#F0F4ED]">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#294735]/10 text-[#294735]">
+                      <UploadCloud size={28} />
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={addImage}
-                      className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#294735] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#20392B]"
-                    >
-                      <Plus size={17} />
-                      Add Photo
-                    </button>
+                    <span className="mt-3 text-sm font-bold text-[#294735]">
+                      Click to select room photos
+                    </span>
+
+                    <span className="mt-1 text-xs text-gray-500">
+                      JPG, PNG, WEBP · Maximum 5 MB per photo
+                    </span>
+
+                    <span className="mt-1 text-xs text-gray-400">
+                      Maximum {MAX_IMAGES} photos per room
+                    </span>
+
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      multiple
+                      onChange={handleFileSelect}
+                      disabled={saving || uploading}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {/* Existing URL option */}
+                  <div className="mt-4">
+                    <p className="mb-2 text-xs font-semibold text-gray-500">
+                      Or add an existing public image URL
+                    </p>
+
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        value={imageInput}
+                        onChange={(e) => setImageInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addImage();
+                          }
+                        }}
+                        placeholder="Paste image URL (https://...)"
+                        className={inputClass}
+                      />
+
+                      <button
+                        type="button"
+                        onClick={addImage}
+                        disabled={saving || uploading}
+                        className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#294735] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#20392B] disabled:opacity-50"
+                      >
+                        <Plus size={17} />
+                        Add URL
+                      </button>
+                    </div>
                   </div>
 
-                  {form.images.length > 0 ? (
+                  {/* Existing images */}
+                  {(form.images.length > 0 || selectedFiles.length > 0) ? (
                     <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                       {form.images.map((image, index) => (
                         <div
@@ -1333,6 +1559,7 @@ export default function AdminRooms() {
                           <img
                             src={image}
                             alt={`Room photo ${index + 1}`}
+                            loading="lazy"
                             className="h-32 w-full object-cover transition duration-500 group-hover:scale-105"
                             onError={(e) => {
                               e.currentTarget.style.opacity = "0.25";
@@ -1352,13 +1579,51 @@ export default function AdminRooms() {
                           <button
                             type="button"
                             onClick={() => removeImage(index)}
-                            className="absolute right-2 top-2 rounded-lg bg-red-600 p-2 text-white shadow-md transition hover:bg-red-700"
+                            disabled={saving || uploading}
+                            className="absolute right-2 top-2 rounded-lg bg-red-600 p-2 text-white shadow-md transition hover:bg-red-700 disabled:opacity-50"
                             aria-label="Remove photo"
                           >
                             <Trash2 size={14} />
                           </button>
                         </div>
                       ))}
+
+                      {selectedFiles.map((item, index) => {
+                        const photoNumber = form.images.length + index + 1;
+
+                        return (
+                          <div
+                            key={`${item.file.name}-${index}`}
+                            className="group relative overflow-hidden rounded-xl border border-[#D7B77C] bg-[#F7F7F2]"
+                          >
+                            <img
+                              src={item.preview}
+                              alt={`New room photo ${photoNumber}`}
+                              className="h-32 w-full object-cover"
+                            />
+
+                            <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-1 text-[10px] text-white">
+                              New Photo {photoNumber}
+                            </span>
+
+                            {photoNumber === 1 && (
+                              <span className="absolute left-2 top-2 rounded-md bg-[#D7B77C] px-2 py-1 text-[10px] font-bold text-[#294735]">
+                                Cover
+                              </span>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => removeSelectedFile(index)}
+                              disabled={saving || uploading}
+                              className="absolute right-2 top-2 rounded-lg bg-red-600 p-2 text-white shadow-md transition hover:bg-red-700 disabled:opacity-50"
+                              aria-label="Remove selected photo"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="mt-4 rounded-xl border-2 border-dashed border-[#E3E2DA] bg-[#FAFAF7] p-8 text-center">
@@ -1367,14 +1632,20 @@ export default function AdminRooms() {
                         No photos added yet
                       </p>
                       <p className="mt-1 text-xs text-gray-400">
-                        Add at least one image URL to continue.
+                        Select photos from your computer.
                       </p>
                     </div>
                   )}
 
-                  <p className="mt-3 text-[11px] text-gray-400">
-                    The first image will be used as the room cover photo.
-                  </p>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] text-gray-400">
+                      First image will be used as the room cover photo.
+                    </p>
+
+                    <span className="rounded-lg bg-[#294735]/5 px-3 py-1.5 text-xs font-semibold text-[#294735]">
+                      {form.images.length + selectedFiles.length}/{MAX_IMAGES} Photos
+                    </span>
+                  </div>
                 </section>
 
                 <div className="border-t border-[#EEEDE6]" />
@@ -1466,7 +1737,7 @@ export default function AdminRooms() {
                   <button
                     type="button"
                     onClick={closeModal}
-                    disabled={saving}
+                    disabled={saving || uploading}
                     className="rounded-xl border border-[#E8E7DF] px-6 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
                   >
                     Cancel
@@ -1474,20 +1745,22 @@ export default function AdminRooms() {
 
                   <button
                     type="submit"
-                    disabled={saving}
+                    disabled={saving || uploading}
                     className="flex items-center justify-center gap-2 rounded-xl bg-[#294735] px-7 py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#20392B] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {saving ? (
+                    {saving || uploading ? (
                       <RefreshCw size={17} className="animate-spin" />
                     ) : (
                       <Save size={17} />
                     )}
 
-                    {saving
-                      ? "Saving..."
-                      : editingId
-                        ? "Save Changes"
-                        : "Create Room"}
+                    {uploading
+                      ? "Uploading Photos..."
+                      : saving
+                        ? "Saving Room..."
+                        : editingId
+                          ? "Save Changes"
+                          : "Create Room"}
                   </button>
                 </div>
               </form>

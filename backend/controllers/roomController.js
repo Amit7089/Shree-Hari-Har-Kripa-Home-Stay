@@ -1,5 +1,6 @@
 
 import Room from "../models/Room.js";
+import cloudinary from "../config/cloudinary.js";
 
 // Add New Room
 export const createRoom = async (req, res) => {
@@ -17,6 +18,7 @@ export const createRoom = async (req, res) => {
       badge,
       size,
       images,
+      imagePublicIds,
       facilities,
       isAvailable,
     } = req.body;
@@ -39,25 +41,48 @@ export const createRoom = async (req, res) => {
       });
     }
 
+    const parsedImages =
+      typeof images === "string" ? JSON.parse(images) : images;
+
+    const parsedImagePublicIds =
+      typeof imagePublicIds === "string"
+        ? JSON.parse(imagePublicIds)
+        : imagePublicIds;
+
+    const parsedFacilities =
+      typeof facilities === "string"
+        ? JSON.parse(facilities)
+        : facilities;
+
     const room = await Room.create({
-      roomId,
+      roomId: roomId.trim().toLowerCase(),
       name,
       subtitle,
       description,
       longDescription,
-      price,
+      price: Number(price),
       guests,
-      maxGuests,
+      maxGuests: Number(maxGuests || 2),
       beds,
       badge,
       size,
-      images: Array.isArray(images) ? images : [],
-      facilities: Array.isArray(facilities)
-        ? facilities.map((item) => ({
+
+      images: Array.isArray(parsedImages) ? parsedImages : [],
+
+      imagePublicIds: Array.isArray(parsedImagePublicIds)
+        ? parsedImagePublicIds
+        : [],
+
+      facilities: Array.isArray(parsedFacilities)
+        ? parsedFacilities.map((item) => ({
             name: typeof item === "string" ? item : item.name,
           }))
         : [],
-      isAvailable: isAvailable ?? true,
+
+      isAvailable:
+        isAvailable === undefined
+          ? true
+          : isAvailable === true || isAvailable === "true",
     });
 
     return res.status(201).json({
@@ -176,18 +201,38 @@ export const updateRoom = async (req, res) => {
       "badge",
       "size",
       "images",
+      "imagePublicIds",
       "facilities",
       "isAvailable",
     ];
 
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
-        room[field] =
-          field === "facilities" && Array.isArray(req.body[field])
-            ? req.body[field].map((item) => ({
-                name: typeof item === "string" ? item : item.name,
-              }))
-            : req.body[field];
+        let value = req.body[field];
+
+        // Parse JSON strings if sent through FormData
+        if (
+          ["images", "imagePublicIds", "facilities"].includes(field) &&
+          typeof value === "string"
+        ) {
+          try {
+            value = JSON.parse(value);
+          } catch {
+            return;
+          }
+        }
+
+        if (field === "facilities" && Array.isArray(value)) {
+          room[field] = value.map((item) => ({
+            name: typeof item === "string" ? item : item.name,
+          }));
+        } else if (field === "isAvailable") {
+          room[field] = value === true || value === "true";
+        } else if (["price", "maxGuests"].includes(field)) {
+          room[field] = Number(value);
+        } else {
+          room[field] = value;
+        }
       }
     });
 
@@ -208,10 +253,10 @@ export const updateRoom = async (req, res) => {
   }
 };
 
-// Delete Room (Admin)
+// Delete Room (Admin + Cloudinary Images)
 export const deleteRoom = async (req, res) => {
   try {
-    const room = await Room.findByIdAndDelete(req.params.id);
+    const room = await Room.findById(req.params.id);
 
     if (!room) {
       return res.status(404).json({
@@ -219,6 +264,25 @@ export const deleteRoom = async (req, res) => {
         message: "Room not found.",
       });
     }
+
+    // Delete Cloudinary images if public IDs exist
+    if (Array.isArray(room.imagePublicIds) && room.imagePublicIds.length) {
+      const results = await Promise.allSettled(
+        room.imagePublicIds.map((publicId) =>
+          cloudinary.uploader.destroy(publicId, {
+            resource_type: "image",
+          })
+        )
+      );
+
+      results.forEach((result) => {
+        if (result.status === "rejected") {
+          console.error("Cloudinary Delete Error:", result.reason);
+        }
+      });
+    }
+
+    await room.deleteOne();
 
     return res.status(200).json({
       success: true,
