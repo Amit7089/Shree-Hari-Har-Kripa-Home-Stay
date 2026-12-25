@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -25,7 +24,6 @@ import {
   AlertCircle,
   ChevronDown,
   CalendarCheck,
-  CreditCard,
 } from "lucide-react";
 
 import Navbar from "../components/common/Navbar";
@@ -36,7 +34,16 @@ const API_BASE_URL = (
 
 const OWNER_WHATSAPP_NUMBER = "919893520532";
 
-const today = new Date().toISOString().split("T")[0];
+const getLocalDate = () => {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const today = getLocalDate();
+
 const money = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -47,7 +54,8 @@ const money = (value) =>
 const inputClass =
   "w-full rounded-xl border border-[#E7E8DF] bg-[#FCFCFA] px-4 py-3.5 text-sm text-[#294735] outline-none transition duration-200 placeholder:text-gray-400 focus:border-[#B58A45] focus:bg-white focus:ring-4 focus:ring-[#B58A45]/10 disabled:cursor-not-allowed disabled:opacity-60";
 
-const labelClass = "mb-2 block text-sm font-semibold text-[#294735]";
+const labelClass =
+  "mb-2 block text-sm font-semibold text-[#294735]";
 
 function Field({ label, icon: Icon, children }) {
   return (
@@ -96,7 +104,7 @@ function SectionTitle({ number, title, subtitle, icon: Icon }) {
 }
 
 function formatDate(date) {
-  if (!date) return "Not selected";
+  if (!date) return "Not selected / चयन नहीं किया";
 
   return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -137,7 +145,7 @@ export default function Booking() {
   const [errorMessage, setErrorMessage] = useState("");
   const [bookingReference, setBookingReference] = useState("");
 
-  // FETCH ROOMS
+  // Fetch rooms / कमरों की जानकारी प्राप्त करें
   useEffect(() => {
     let isMounted = true;
 
@@ -150,7 +158,9 @@ export default function Booking() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(result.message || "Unable to load rooms.");
+          throw new Error(
+            result.message || "Unable to load rooms / कमरे लोड नहीं हो पाए।"
+          );
         }
 
         const availableRooms = Array.isArray(result.rooms)
@@ -184,7 +194,9 @@ export default function Booking() {
         }
       } catch (error) {
         if (isMounted) {
-          setRoomsError(error.message || "Unable to load rooms.");
+          setRoomsError(
+            error.message || "Unable to load rooms / कमरे लोड नहीं हुए।"
+          );
         }
       } finally {
         if (isMounted) {
@@ -206,12 +218,20 @@ export default function Booking() {
       String(room._id) === String(form.room)
   );
 
+  // Calculate total nights / कुल रातों की गणना
   const nights =
     form.checkIn && form.checkOut
-      ? Math.ceil(
-          (new Date(`${form.checkOut}T00:00:00`) -
-            new Date(`${form.checkIn}T00:00:00`)) /
-            (1000 * 60 * 60 * 24)
+      ? Math.round(
+          (Date.UTC(
+            Number(form.checkOut.slice(0, 4)),
+            Number(form.checkOut.slice(5, 7)) - 1,
+            Number(form.checkOut.slice(8, 10))
+          ) -
+            Date.UTC(
+              Number(form.checkIn.slice(0, 4)),
+              Number(form.checkIn.slice(5, 7)) - 1,
+              Number(form.checkIn.slice(8, 10))
+            )) / 86400000
         )
       : 0;
 
@@ -227,7 +247,7 @@ export default function Booking() {
     }));
   };
 
-  // SUBMIT BOOKING
+  // Submit booking / बुकिंग अनुरोध भेजें
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -235,32 +255,45 @@ export default function Booking() {
 
     setErrorMessage("");
 
-    if (!/^[6-9]\d{9}$/.test(form.phone)) {
-      setErrorMessage("Please enter a valid 10-digit mobile number.");
+    if (!form.name.trim()) {
+      setErrorMessage(
+        "Please enter your full name / कृपया अपना पूरा नाम लिखें।"
+      );
       return;
     }
 
-    if (
-      !form.checkIn ||
-      !form.checkOut ||
-      form.checkOut <= form.checkIn
-    ) {
-      setErrorMessage("Check-out date must be after check-in date.");
+    if (!/^[6-9]\d{9}$/.test(form.phone)) {
+      setErrorMessage(
+        "Enter a valid 10-digit mobile number / सही 10 अंकों का मोबाइल नंबर लिखें।"
+      );
+      return;
+    }
+
+    if (!form.checkIn || !form.checkOut || form.checkOut <= form.checkIn) {
+      setErrorMessage(
+        "Check-out must be after check-in / जाने की तारीख, आने की तारीख के बाद होनी चाहिए।"
+      );
       return;
     }
 
     if (form.checkIn < today) {
-      setErrorMessage("Please select a valid future check-in date.");
+      setErrorMessage(
+        "Select a valid future check-in date / आने की सही भविष्य की तारीख चुनें।"
+      );
       return;
     }
 
     if (roomsLoading) {
-      setErrorMessage("Please wait while room details are loading.");
+      setErrorMessage(
+        "Please wait for rooms to load / कमरों की जानकारी लोड होने तक प्रतीक्षा करें।"
+      );
       return;
     }
 
     if (!selectedRoom) {
-      setErrorMessage("Please select a valid room.");
+      setErrorMessage(
+        "Please select a valid room / कृपया सही कमरा चुनें।"
+      );
       return;
     }
 
@@ -269,13 +302,15 @@ export default function Booking() {
       Number(selectedRoom.maxGuests || 100)
     ) {
       setErrorMessage(
-        `This room allows a maximum of ${selectedRoom.maxGuests} guests.`
+        `Maximum ${selectedRoom.maxGuests} guests allowed / इस कमरे में अधिकतम ${selectedRoom.maxGuests} मेहमान रह सकते हैं।`
       );
       return;
     }
 
     if (!form.agree) {
-      setErrorMessage("Please accept the booking enquiry terms.");
+      setErrorMessage(
+        "Please accept the booking terms / कृपया बुकिंग की शर्तें स्वीकार करें।"
+      );
       return;
     }
 
@@ -314,11 +349,12 @@ export default function Booking() {
         body: JSON.stringify(bookingData),
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message || "Unable to submit booking enquiry."
+          result.message ||
+            `Unable to submit booking / बुकिंग नहीं हो पाई (HTTP ${response.status}).`
         );
       }
 
@@ -334,61 +370,64 @@ export default function Booking() {
 
       setErrorMessage(
         error.message ||
-          "Unable to connect to the server. Please try again."
+          "Server connection failed / सर्वर से कनेक्शन नहीं हो पाया।"
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  // WHATSAPP MESSAGE
+  // WhatsApp booking message / WhatsApp संदेश
   const whatsappMessage = `
-🔔 NEW BOOKING REQUEST
+🔔 NEW BOOKING REQUEST / नया बुकिंग अनुरोध
 
 🏨 SHREE HARI HAR KRIPA HOME STAY
 
 Booking ID: ${bookingReference || "N/A"}
 
-👤 GUEST DETAILS
+👤 GUEST DETAILS / अतिथि की जानकारी
 Name: ${form.name}
 Phone: ${form.phone}
-Email: ${form.email}
+Email: ${form.email || "Not provided"}
+Gender: ${form.gender || "Not provided"}
+Nationality: ${form.nationality}
+Country: ${form.country}
+Address: ${form.address || "Not provided"}
 
-🛏️ ROOM DETAILS
+🛏️ ROOM DETAILS / कमरे की जानकारी
 Room: ${selectedRoom?.name || "N/A"}
 Price Per Night: ₹${Number(
     selectedRoom?.price || 0
   ).toLocaleString("en-IN")}
 
-📅 STAY DETAILS
+📅 STAY DETAILS / ठहरने की जानकारी
 Check-in: ${form.checkIn}
 Check-out: ${form.checkOut}
 Total Nights: ${nights}
 
-👥 GUESTS
+👥 GUESTS / मेहमान
 Adults: ${form.adults}
 Children: ${form.children}
 Total Guests: ${Number(form.adults) + Number(form.children)}
 
-💰 ESTIMATED TOTAL
+💰 ESTIMATED TOTAL / अनुमानित कुल राशि
 ₹${total.toLocaleString("en-IN")}
 
-🕒 Arrival Time: ${form.arrivalTime || "Not specified"}
+Arrival Time: ${form.arrivalTime || "Not specified"}
 Purpose: ${form.purpose}
 
-📝 Special Request:
+Special Request:
 ${form.specialRequest || "None"}
 
 Please contact the guest and confirm room availability.
-
-Thank you.
+कृपया अतिथि से संपर्क करके कमरे की उपलब्धता की पुष्टि करें।
 `;
 
   const whatsappLink = `https://wa.me/${OWNER_WHATSAPP_NUMBER}?text=${encodeURIComponent(
     whatsappMessage
   )}`;
 
-  // SUCCESS SCREEN
+  // Success screen / सफल अनुरोध
   if (submitted) {
     return (
       <>
@@ -413,18 +452,26 @@ Thank you.
 
             <h1 className="mt-3 font-serif text-3xl text-[#294735] sm:text-4xl">
               Enquiry Submitted!
+              <span className="mt-2 block text-2xl">
+                आपका अनुरोध सफलतापूर्वक भेज दिया गया!
+              </span>
             </h1>
 
             <p className="mt-4 text-sm leading-7 text-gray-500">
               Thank you for choosing our home stay. Your booking enquiry
-              has been successfully received. Our property team will
-              verify availability and contact you.
+              has been received. Our team will verify availability and
+              contact you.
+              <span className="mt-2 block">
+                हमारे होम स्टे को चुनने के लिए धन्यवाद। आपका बुकिंग अनुरोध
+                हमें मिल गया है। हमारी टीम उपलब्धता की पुष्टि करके आपसे
+                संपर्क करेगी।
+              </span>
             </p>
 
             {bookingReference && (
               <div className="mt-6 rounded-2xl border border-[#EEEAE0] bg-[#F8F8F3] p-5">
                 <p className="text-xs text-gray-500">
-                  Your Booking Reference
+                  Booking Reference / बुकिंग संख्या
                 </p>
 
                 <p className="mt-2 break-all text-sm font-bold text-[#294735]">
@@ -458,25 +505,28 @@ Thank you.
               className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl bg-[#25D366] px-6 py-4 text-sm font-bold text-white shadow-lg shadow-green-600/20 transition hover:-translate-y-0.5 hover:bg-[#1FBD5A]"
             >
               <MessageCircle size={22} />
-              Notify Owner on WhatsApp
+              Notify Owner on WhatsApp / WhatsApp पर भेजें
             </a>
 
             <p className="mt-3 text-xs leading-5 text-gray-400">
-              Click the button to share your booking request with the
-              property owner.
+              Click to share your booking request / अपनी बुकिंग जानकारी
+              मालिक के साथ साझा करने के लिए क्लिक करें।
             </p>
 
             <Link
               to="/"
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#294735] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#20392B]"
             >
-              Back to Home
+              Back to Home / होम पेज पर जाएं
               <ArrowRight size={17} />
             </Link>
 
             <p className="mt-6 text-xs text-gray-400">
-              Your reservation is not confirmed until the property
-              verifies availability.
+              Your reservation is not confirmed until availability is
+              verified.
+              <span className="mt-1 block">
+                उपलब्धता की पुष्टि होने के बाद ही आपकी बुकिंग पक्की होगी।
+              </span>
             </p>
           </motion.div>
         </main>
@@ -489,8 +539,7 @@ Thank you.
       <Navbar />
 
       <main className="min-h-screen bg-[#FAF9F5] pb-16">
-
-        {/* HERO */}
+        {/* HERO SECTION */}
         <section className="relative overflow-hidden bg-[#20392B] px-4 py-12 text-white md:py-16">
           <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-8 -top-20 h-60 w-60 rounded-full border border-white/10" />
@@ -502,26 +551,28 @@ Thank you.
               className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-white/70 transition hover:text-[#D7B77C]"
             >
               <ArrowLeft size={16} />
-              Back to Rooms
+              Back to Rooms / कमरों पर वापस जाएं
             </Link>
 
             <div className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
               <div>
                 <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-[#D7B77C]">
                   <Sparkles size={15} />
-                  YOUR STAY STARTS HERE
+                  YOUR STAY STARTS HERE / आपके ठहरने की शुरुआत
                 </p>
 
                 <h1 className="font-serif text-4xl leading-tight sm:text-5xl md:text-6xl">
                   Complete Your
                   <span className="block italic text-[#D7B77C]">
-                    Booking
+                    Booking / बुकिंग
                   </span>
                 </h1>
 
                 <p className="mt-5 max-w-xl text-sm leading-7 text-white/65">
-                  Share a few details with us and take the first step
-                  towards a comfortable and peaceful stay.
+                  Share your details for a comfortable and peaceful stay.
+                  <span className="mt-1 block">
+                    आरामदायक और सुखद ठहरने के लिए अपनी जानकारी साझा करें।
+                  </span>
                 </p>
               </div>
 
@@ -532,11 +583,11 @@ Thank you.
 
                 <div>
                   <p className="text-sm font-bold">
-                    Premium Hospitality
+                    Premium Hospitality / शानदार आतिथ्य
                   </p>
 
                   <p className="mt-1 text-xs text-white/60">
-                    Bamitha, Madhya Pradesh
+                    Bamitha, Madhya Pradesh / बमीठा, मध्य प्रदेश
                   </p>
                 </div>
               </div>
@@ -546,10 +597,8 @@ Thank you.
 
         {/* BOOKING CONTENT */}
         <div className="mx-auto grid max-w-7xl items-start gap-7 px-4 py-8 sm:px-6 md:py-12 lg:grid-cols-[1fr_360px] lg:gap-8">
-
           {/* LEFT FORM */}
           <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
-
             {/* GUEST INFORMATION */}
             <motion.section
               initial={{ opacity: 0, y: 15 }}
@@ -559,16 +608,16 @@ Thank you.
             >
               <SectionTitle
                 number="01"
-                title="Guest Information"
-                subtitle="Tell us a little about yourself"
+                title="Guest Information / अतिथि की जानकारी"
+                subtitle="Tell us about yourself / अपने बारे में जानकारी दें"
                 icon={UserRound}
               />
 
               <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-                <Field label="Full Name" icon={UserRound}>
+                <Field label="Full Name / पूरा नाम" icon={UserRound}>
                   <input
                     className={`${inputClass} pl-11`}
-                    placeholder="Enter your full name"
+                    placeholder="Enter your full name / अपना पूरा नाम लिखें"
                     value={form.name}
                     onChange={(e) => update("name", e.target.value)}
                     autoComplete="name"
@@ -576,13 +625,13 @@ Thank you.
                   />
                 </Field>
 
-                <Field label="Mobile Number" icon={Phone}>
+                <Field label="Mobile Number / मोबाइल नंबर" icon={Phone}>
                   <input
                     className={`${inputClass} pl-11`}
                     type="tel"
                     maxLength={10}
                     inputMode="numeric"
-                    placeholder="Enter 10-digit mobile number"
+                    placeholder="10-digit mobile number / 10 अंकों का मोबाइल नंबर"
                     value={form.phone}
                     onChange={(e) =>
                       update(
@@ -595,11 +644,11 @@ Thank you.
                   />
                 </Field>
 
-                <Field label="Email Address" icon={Mail}>
+                <Field label="Email Address / ईमेल पता" icon={Mail}>
                   <input
                     className={`${inputClass} pl-11`}
                     type="email"
-                    placeholder="example@email.com"
+                    placeholder="Enter your email / अपना ईमेल लिखें"
                     value={form.email}
                     onChange={(e) => update("email", e.target.value)}
                     autoComplete="email"
@@ -607,28 +656,29 @@ Thank you.
                   />
                 </Field>
 
-                <Field label="Gender" icon={UserRound}>
+                <Field label="Gender / लिंग" icon={UserRound}>
                   <select
                     className={`${inputClass} pl-11`}
                     value={form.gender}
                     onChange={(e) => update("gender", e.target.value)}
                     required
                   >
-                    <option value="">Select gender</option>
-                    <option>Male</option>
-                    <option>Female</option>
-                    <option>Other</option>
-                    <option>Prefer not to say</option>
+                    <option value="">Select Gender / लिंग चुनें</option>
+                    <option value="Male">Male / पुरुष</option>
+                    <option value="Female">Female / महिला</option>
+                    <option value="Other">Other / अन्य</option>
+                    <option value="Prefer not to say">
+                      Prefer not to say / बताना नहीं चाहते
+                    </option>
                   </select>
                 </Field>
 
-                <Field label="Nationality" icon={Globe}>
+                <Field label="Nationality / राष्ट्रीयता" icon={Globe}>
                   <select
                     className={`${inputClass} pl-11`}
                     value={form.nationality}
                     onChange={(e) => {
                       update("nationality", e.target.value);
-
                       update(
                         "country",
                         e.target.value === "Indian" ? "India" : ""
@@ -636,17 +686,20 @@ Thank you.
                     }}
                     required
                   >
-                    <option value="Indian">Indian</option>
+                    <option value="Indian">Indian / भारतीय</option>
                     <option value="Foreign National">
-                      Foreign National
+                      Foreign National / विदेशी नागरिक
                     </option>
                   </select>
                 </Field>
 
-                <Field label="Country of Residence" icon={MapPin}>
+                <Field
+                  label="Country of Residence / निवास का देश"
+                  icon={MapPin}
+                >
                   <input
                     className={`${inputClass} pl-11`}
-                    placeholder="Enter country"
+                    placeholder="Enter country / देश का नाम लिखें"
                     value={form.country}
                     onChange={(e) => update("country", e.target.value)}
                     required
@@ -654,11 +707,14 @@ Thank you.
                 </Field>
 
                 <div className="sm:col-span-2">
-                  <Field label="Full Residential Address" icon={MapPin}>
+                  <Field
+                    label="Full Residential Address / पूरा पता"
+                    icon={MapPin}
+                  >
                     <textarea
                       rows={3}
                       className={inputClass}
-                      placeholder="House number, street, city, state and PIN code"
+                      placeholder="House, street, city, state and PIN code / मकान, गली, शहर, राज्य और पिन कोड"
                       value={form.address}
                       onChange={(e) => update("address", e.target.value)}
                       autoComplete="street-address"
@@ -678,15 +734,17 @@ Thank you.
             >
               <SectionTitle
                 number="02"
-                title="Stay Details"
-                subtitle="Choose your room, dates and number of guests"
+                title="Stay Details / ठहरने का विवरण"
+                subtitle="Choose your room, dates and guests / कमरा, तारीख और मेहमान चुनें"
                 icon={Hotel}
               />
 
               <div className="grid gap-5 sm:grid-cols-2">
-
                 <div className="sm:col-span-2">
-                  <Field label="Select Room Type" icon={BedDouble}>
+                  <Field
+                    label="Select Room Type / कमरे का प्रकार चुनें"
+                    icon={BedDouble}
+                  >
                     <select
                       className={`${inputClass} appearance-none pl-11 pr-10`}
                       value={form.room}
@@ -696,8 +754,8 @@ Thank you.
                     >
                       <option value="">
                         {roomsLoading
-                          ? "Loading rooms..."
-                          : "Choose your room"}
+                          ? "Loading rooms / कमरे लोड हो रहे हैं..."
+                          : "Choose your room / अपना कमरा चुनें"}
                       </option>
 
                       {rooms.map((room) => (
@@ -706,7 +764,8 @@ Thank you.
                           value={room.roomId || room._id}
                         >
                           {room.name} — ₹
-                          {Number(room.price || 0).toLocaleString("en-IN")} / night
+                          {Number(room.price || 0).toLocaleString("en-IN")}{" "}
+                          / night
                         </option>
                       ))}
                     </select>
@@ -725,8 +784,8 @@ Thank you.
 
                   {!roomsLoading && !roomsError && rooms.length === 0 && (
                     <p className="mt-2 text-xs text-amber-700">
-                      No rooms are currently available. Please contact
-                      the property team.
+                      No rooms available / फिलहाल कोई कमरा उपलब्ध नहीं है।
+                      कृपया हमसे संपर्क करें।
                     </p>
                   )}
 
@@ -751,20 +810,25 @@ Thank you.
 
                         <p className="mt-1 text-xs text-gray-500">
                           {selectedRoom.guests ||
-                            `${selectedRoom.maxGuests || 2} Guests`}
+                            `${selectedRoom.maxGuests || 2} Guests / ${selectedRoom.maxGuests || 2} मेहमान`}
                         </p>
 
                         <p className="mt-1 text-xs font-bold text-[#B58A45]">
-                          {`₹${Number(
-                            selectedRoom.price || 0
-                          ).toLocaleString("en-IN")} / night`}
+                          ₹
+                          {Number(selectedRoom.price || 0).toLocaleString(
+                            "en-IN"
+                          )}{" "}
+                          / night / प्रति रात
                         </p>
                       </div>
                     </div>
                   )}
                 </div>
 
-                <Field label="Check-in Date" icon={CalendarDays}>
+                <Field
+                  label="Check-in Date / आने की तारीख"
+                  icon={CalendarDays}
+                >
                   <input
                     className={`${inputClass} pl-11`}
                     type="date"
@@ -784,7 +848,10 @@ Thank you.
                   />
                 </Field>
 
-                <Field label="Check-out Date" icon={CalendarCheck}>
+                <Field
+                  label="Check-out Date / जाने की तारीख"
+                  icon={CalendarCheck}
+                >
                   <input
                     className={`${inputClass} pl-11`}
                     type="date"
@@ -795,7 +862,10 @@ Thank you.
                   />
                 </Field>
 
-                <Field label="Number of Adults" icon={Users}>
+                <Field
+                  label="Number of Adults / वयस्कों की संख्या"
+                  icon={Users}
+                >
                   <select
                     className={`${inputClass} pl-11`}
                     value={form.adults}
@@ -804,13 +874,16 @@ Thank you.
                   >
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                       <option key={n} value={n}>
-                        {n} Adult{n > 1 ? "s" : ""}
+                        {n} Adult(s) / {n} वयस्क
                       </option>
                     ))}
                   </select>
                 </Field>
 
-                <Field label="Number of Children" icon={Users}>
+                <Field
+                  label="Number of Children / बच्चों की संख्या"
+                  icon={Users}
+                >
                   <select
                     className={`${inputClass} pl-11`}
                     value={form.children}
@@ -819,13 +892,16 @@ Thank you.
                   >
                     {[0, 1, 2, 3, 4].map((n) => (
                       <option key={n} value={n}>
-                        {n} {n === 1 ? "Child" : "Children"}
+                        {n} Children / {n} बच्चे
                       </option>
                     ))}
                   </select>
                 </Field>
 
-                <Field label="Expected Arrival Time" icon={Clock}>
+                <Field
+                  label="Expected Arrival Time / आने का संभावित समय"
+                  icon={Clock}
+                >
                   <input
                     className={`${inputClass} pl-11`}
                     type="time"
@@ -835,18 +911,29 @@ Thank you.
                   />
                 </Field>
 
-                <Field label="Purpose of Visit" icon={Heart}>
+                <Field
+                  label="Purpose of Visit / यात्रा का उद्देश्य"
+                  icon={Heart}
+                >
                   <select
                     className={`${inputClass} pl-11`}
                     value={form.purpose}
                     onChange={(e) => update("purpose", e.target.value)}
                     required
                   >
-                    <option>Leisure / Tourism</option>
-                    <option>Family Visit</option>
-                    <option>Business</option>
-                    <option>Temple Visit</option>
-                    <option>Other</option>
+                    <option value="Leisure / Tourism">
+                      Leisure / Tourism – घूमना / पर्यटन
+                    </option>
+                    <option value="Family Visit">
+                      Family Visit – पारिवारिक यात्रा
+                    </option>
+                    <option value="Business">
+                      Business – व्यावसायिक
+                    </option>
+                    <option value="Temple Visit">
+                      Temple Visit – मंदिर दर्शन
+                    </option>
+                    <option value="Other">Other – अन्य</option>
                   </select>
                 </Field>
               </div>
@@ -861,16 +948,19 @@ Thank you.
             >
               <SectionTitle
                 number="03"
-                title="Additional Information"
-                subtitle="Share your preferences for a better stay"
+                title="Additional Information / अतिरिक्त जानकारी"
+                subtitle="Share your preferences / अपनी जरूरतें बताएं"
                 icon={MessageSquare}
               />
 
-              <Field label="Special Requests" icon={MessageSquare}>
+              <Field
+                label="Special Requests / विशेष अनुरोध"
+                icon={MessageSquare}
+              >
                 <textarea
                   rows={4}
                   className={inputClass}
-                  placeholder="Tell us about any special requirements..."
+                  placeholder="Tell us about any special requirements / अपनी विशेष जरूरतें यहां लिखें..."
                   value={form.specialRequest}
                   onChange={(e) =>
                     update("specialRequest", e.target.value)
@@ -891,11 +981,13 @@ Thank you.
                 />
 
                 <span className="text-xs leading-6 text-gray-600">
-                  I confirm that all the information provided is correct
-                  and understand that my reservation will be confirmed
-                  only after the property verifies availability and
-                  booking details.{" "}
-                  <span className="text-red-500">*</span>
+                  I confirm that all information is correct. My booking
+                  will be confirmed only after availability verification.
+                  <span className="mt-1 block">
+                    मैं पुष्टि करता/करती हूं कि दी गई जानकारी सही है।
+                    उपलब्धता की जांच के बाद ही मेरी बुकिंग पक्की होगी।
+                  </span>
+                  <span className="text-red-500"> *</span>
                 </span>
               </label>
 
@@ -917,11 +1009,11 @@ Thank you.
                 {submitting ? (
                   <>
                     <LoaderCircle size={19} className="animate-spin" />
-                    Submitting Enquiry...
+                    Submitting / भेजा जा रहा है...
                   </>
                 ) : (
                   <>
-                    Submit Booking Enquiry
+                    Submit Booking Enquiry / बुकिंग अनुरोध भेजें
                     <ArrowRight size={18} />
                   </>
                 )}
@@ -929,7 +1021,7 @@ Thank you.
 
               <p className="mt-4 flex items-center justify-center gap-2 text-xs text-gray-400">
                 <ShieldCheck size={14} />
-                No payment is collected at this stage.
+                No payment now / अभी कोई भुगतान नहीं लिया जाएगा।
               </p>
             </section>
           </form>
@@ -937,12 +1029,11 @@ Thank you.
           {/* RIGHT BOOKING SUMMARY */}
           <aside className="h-fit lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-3xl border border-[#EEEAE0] bg-white shadow-[0_10px_35px_rgba(36,60,43,0.07)]">
-
               <div className="relative overflow-hidden bg-[#294735] p-6 text-white">
                 <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full border border-white/10" />
 
                 <p className="relative text-[10px] font-bold uppercase tracking-[0.2em] text-[#D7B77C]">
-                  YOUR RESERVATION
+                  YOUR RESERVATION / आपकी बुकिंग
                 </p>
 
                 <h2 className="relative mt-2 font-serif text-3xl">
@@ -950,13 +1041,11 @@ Thank you.
                 </h2>
 
                 <p className="relative mt-2 text-xs text-white/60">
-                  Your selected stay details
+                  Your selected stay details / आपके ठहरने की जानकारी
                 </p>
               </div>
 
               <div className="space-y-5 p-5 sm:p-6">
-
-                {/* SELECTED ROOM */}
                 <div className="flex items-center gap-3">
                   {selectedRoom?.images?.[0] ? (
                     <img
@@ -972,74 +1061,86 @@ Thank you.
 
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
-                      SELECTED ROOM
+                      SELECTED ROOM / चुना हुआ कमरा
                     </p>
 
                     <h3 className="mt-1 truncate font-bold text-[#294735]">
-                      {selectedRoom?.name || "No room selected"}
+                      {selectedRoom?.name || "No room selected / कमरा नहीं चुना"}
                     </h3>
 
                     <p className="mt-1 text-xs text-gray-500">
                       {selectedRoom
                         ? `₹${Number(
                             selectedRoom.price || 0
-                          ).toLocaleString("en-IN")} / night`
+                          ).toLocaleString("en-IN")} / night / प्रति रात`
                         : roomsLoading
-                          ? "Loading room details..."
-                          : "Choose a room to continue"}
+                          ? "Loading room details / कमरे लोड हो रहे हैं..."
+                          : "Choose a room / कमरा चुनें"}
                     </p>
                   </div>
                 </div>
 
                 <div className="space-y-4 border-y border-dashed border-gray-200 py-5 text-xs">
-
                   <div className="flex justify-between gap-3">
-                    <span className="text-gray-500">Check-in</span>
+                    <span className="text-gray-500">
+                      Check-in / आने की तारीख
+                    </span>
                     <span className="font-semibold text-[#294735]">
                       {formatDate(form.checkIn)}
                     </span>
                   </div>
 
                   <div className="flex justify-between gap-3">
-                    <span className="text-gray-500">Check-out</span>
+                    <span className="text-gray-500">
+                      Check-out / जाने की तारीख
+                    </span>
                     <span className="font-semibold text-[#294735]">
                       {formatDate(form.checkOut)}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Duration</span>
+                    <span className="text-gray-500">
+                      Duration / कुल अवधि
+                    </span>
                     <span className="font-semibold text-[#294735]">
-                      {nights > 0 ? `${nights} Night(s)` : "—"}
+                      {nights > 0
+                        ? `${nights} Night(s) / ${nights} रातें`
+                        : "—"}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Adults</span>
+                    <span className="text-gray-500">
+                      Adults / वयस्क
+                    </span>
                     <span className="font-semibold text-[#294735]">
                       {form.adults}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Children</span>
+                    <span className="text-gray-500">
+                      Children / बच्चे
+                    </span>
                     <span className="font-semibold text-[#294735]">
                       {form.children}
                     </span>
                   </div>
 
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Total Guests</span>
+                    <span className="text-gray-500">
+                      Total Guests / कुल मेहमान
+                    </span>
                     <span className="font-semibold text-[#294735]">
-                      {Number(form.adults) + Number(form.children)} Guest(s)
+                      {Number(form.adults) + Number(form.children)}
                     </span>
                   </div>
                 </div>
 
-                {/* PRICE */}
                 <div className="rounded-2xl bg-[#F7F6F0] p-4">
                   <p className="text-xs font-medium text-gray-500">
-                    Estimated Total
+                    Estimated Total / अनुमानित कुल राशि
                   </p>
 
                   <p className="mt-1 text-3xl font-bold text-[#294735]">
@@ -1048,31 +1149,37 @@ Thank you.
 
                   <p className="mt-1 text-[10px] text-gray-400">
                     {selectedRoom && nights > 0
-                      ? `${nights} night(s) × ${money(selectedRoom.price)}`
-                      : "Select room and dates to calculate"}
+                      ? `${nights} night(s) × ${money(selectedRoom.price)} / ${nights} रातें`
+                      : "Select room and dates / कमरा और तारीख चुनें"}
                   </p>
                 </div>
 
                 <p className="text-xs leading-5 text-gray-400">
-                  Final room rate and availability will be confirmed
-                  by the property.
+                  Final room rate and availability will be confirmed by
+                  the property.
+                  <span className="mt-1 block">
+                    कमरे का अंतिम किराया और उपलब्धता होम स्टे द्वारा
+                    कन्फर्म की जाएगी।
+                  </span>
                 </p>
 
                 <div className="rounded-xl border border-[#EEEAE0] bg-white p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[#294735]">
                     <ShieldCheck size={18} className="text-[#B58A45]" />
-                    Booking Enquiry
+                    Booking Enquiry / बुकिंग अनुरोध
                   </div>
 
                   <p className="mt-2 text-xs leading-5 text-gray-500">
-                    Your booking details will be shared with the
-                    property team for reservation processing.
+                    Your details will be shared with the property team.
+                    <span className="mt-1 block">
+                      आपकी जानकारी होम स्टे की टीम तक भेजी जाएगी।
+                    </span>
                   </p>
                 </div>
 
                 <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
                   <MapPin size={14} />
-                  Bamitha, Madhya Pradesh
+                  Bamitha, Madhya Pradesh / बमीठा, मध्य प्रदेश
                 </div>
               </div>
             </div>
@@ -1083,8 +1190,15 @@ Thank you.
                 Need Booking Assistance?
               </h3>
 
+              <p className="mt-1 text-sm font-semibold text-[#294735]">
+                बुकिंग में सहायता चाहिए?
+              </p>
+
               <p className="mt-2 text-xs leading-5 text-gray-600">
                 Contact our property team for booking-related queries.
+                <span className="mt-1 block">
+                  बुकिंग से जुड़ी जानकारी के लिए हमसे संपर्क करें।
+                </span>
               </p>
 
               <a

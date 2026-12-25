@@ -6,17 +6,21 @@ import {
   X,
   Phone,
   ChevronRight,
+  MapPinned,
 } from "lucide-react";
+
+import logo from "../../assets/images/shree-harihar-logo.png";
 
 const navLinks = [
   { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
+  { name: "हमारे बारे में", path: "/about" },
   { name: "Rooms", path: "/rooms" },
-  { name: "Reviews", path: "/reviews" },
-  { name: "Services", path: "/services" },
+  { name: "सुविधाएँ", path: "/services" },
+  { name: "दर्शनीय स्थल", path: "/nearby-places" },
   { name: "Gallery", path: "/gallery" },
+  { name: "Guest Reviews", path: "/reviews" },
   { name: "FAQ", path: "/faq" },
-  { name: "Contact", path: "/contact" },
+  { name: "संपर्क करें", path: "/contact" },
 ];
 
 const phoneNumber = "9893520532";
@@ -24,39 +28,38 @@ const phoneNumber = "9893520532";
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const closeMenu = () => setMenuOpen(false);
+
   const linkClass = ({ isActive }) =>
-    `relative text-[13px] font-medium tracking-wide transition-colors duration-300 ${
+    `relative whitespace-nowrap text-[12px] xl:text-[13px] font-medium tracking-wide transition-colors duration-300 ${
       isActive
         ? "text-[#A17B43]"
         : "text-[#526052] hover:text-[#A17B43]"
     }`;
 
-  const closeMenu = () => setMenuOpen(false);
-
   return (
-    <header className="sticky top-0 z-50 bg-[#FFFDF8]/95 backdrop-blur-xl border-b border-[#EAE5D9] shadow-[0_3px_15px_rgba(35,55,40,0.04)]">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-[#EAE5D9] bg-[#FFFDF8]/95 shadow-[0_3px_15px_rgba(35,55,40,0.04)] backdrop-blur-xl">
+      <div className="mx-auto max-w-[1400px] px-3 sm:px-6 lg:px-8">
 
         {/* MAIN NAVBAR */}
-        <div className="h-[72px] lg:h-[84px] flex items-center justify-between">
+        <div className="flex h-[88px] items-center justify-between gap-3 lg:h-[104px]">
 
-          {/* BRAND */}
+          {/* BRAND LOGO */}
           <Link
             to="/"
             onClick={closeMenu}
-            className="flex flex-col shrink-0"
+            className="flex shrink-0 items-center"
+            aria-label="Shree Harihar Kripa Home Stay - Home"
           >
-            <span className="text-[17px] sm:text-xl lg:text-2xl font-serif font-bold text-[#294D36] leading-tight">
-              Shree Hari Har Kripa
-            </span>
-
-            <span className="text-[9px] sm:text-[10px] tracking-[3px] text-[#9A927F] mt-1">
-              HOME STAY · BAMITHA
-            </span>
+            <img
+              src={logo}
+              alt="Shree Harihar Kripa Home Stay"
+              className="h-[100px] w-[185px] rounded-full object-contain transition-transform duration-300 hover:scale-105 sm:h-[84px] sm:w-[84px] lg:h-[96px] lg:w-[96px]"
+            />
           </Link>
 
-          {/* DESKTOP LINKS */}
-          <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
+          {/* DESKTOP NAVIGATION */}
+          <nav className="hidden items-center gap-4 lg:flex xl:gap-5">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
@@ -69,7 +72,7 @@ export default function Navbar() {
                     {link.name}
 
                     <span
-                      className={`absolute left-0 -bottom-1 h-[2px] bg-[#B58A45] transition-all duration-300 ${
+                      className={`absolute -bottom-1 left-0 h-[2px] rounded-full bg-[#B58A45] transition-all duration-300 ${
                         isActive ? "w-full" : "w-0"
                       }`}
                     />
@@ -80,14 +83,12 @@ export default function Navbar() {
           </nav>
 
           {/* DESKTOP ACTIONS */}
-          <div className="hidden lg:flex items-center gap-5">
-
+          <div className="hidden shrink-0 items-center gap-4 xl:gap-5 lg:flex">
             <a
               href={`tel:+91${phoneNumber}`}
-              className="flex items-center gap-2 text-[#294D36] hover:text-[#A17B43] transition"
+              className="flex items-center gap-2 text-[#294D36] transition hover:text-[#A17B43]"
             >
               <Phone size={16} />
-
               <span className="text-xs font-semibold">
                 Call Us
               </span>
@@ -95,13 +96,13 @@ export default function Navbar() {
 
             <Link
               to="/booking"
-              className="group flex items-center gap-2 bg-[#294D36] text-white px-5 xl:px-6 py-3 rounded-full text-xs font-semibold hover:bg-[#1D3927] transition-all duration-300 shadow-sm"
+              className="group flex items-center gap-2 rounded-full bg-[#294D36] px-4 py-3 text-xs font-semibold text-white shadow-sm transition-all duration-300 hover:bg-[#1D3927] xl:px-5"
             >
-              Book Your Stay
+              Book Now
 
               <ChevronRight
                 size={15}
-                className="group-hover:translate-x-1 transition-transform"
+                className="transition-transform group-hover:translate-x-1"
               />
             </Link>
           </div>
@@ -110,8 +111,8 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-[#294D36]/5 text-[#294D36] hover:bg-[#294D36]/10 transition"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#294D36]/5 text-[#294D36] transition hover:bg-[#294D36]/10 lg:hidden"
+            aria-label={menuOpen ? "मेन्यू बंद करें" : "मेन्यू खोलें"}
             aria-expanded={menuOpen}
           >
             {menuOpen ? <X size={23} /> : <Menu size={23} />}
@@ -120,14 +121,13 @@ export default function Navbar() {
 
         {/* MOBILE NAVIGATION */}
         <div
-          className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          className={`overflow-hidden transition-all duration-300 ease-in-out lg:hidden ${
             menuOpen
-              ? "max-h-[600px] opacity-100 pb-5"
-              : "max-h-0 opacity-0 pb-0"
+              ? "max-h-[750px] border-t border-[#EAE5D9] pb-5 opacity-100"
+              : "max-h-0 border-transparent pb-0 opacity-0"
           }`}
         >
-          <nav className="border-t border-[#EAE5D9] pt-4 flex flex-col">
-
+          <nav className="flex flex-col pt-3">
             {navLinks.map((link) => (
               <NavLink
                 key={link.path}
@@ -135,26 +135,31 @@ export default function Navbar() {
                 end={link.path === "/"}
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-3 rounded-lg text-sm font-medium transition ${
+                  `flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition ${
                     isActive
                       ? "bg-[#294D36]/10 text-[#294D36]"
                       : "text-[#526052] hover:bg-[#294D36]/5"
                   }`
                 }
               >
-                {link.name}
+                <span className="flex items-center gap-2">
+                  {link.path === "/nearby-places" && (
+                    <MapPinned size={16} />
+                  )}
+
+                  {link.name}
+                </span>
 
                 <ChevronRight size={16} />
               </NavLink>
             ))}
 
             {/* MOBILE ACTIONS */}
-            <div className="grid grid-cols-2 gap-3 mt-4">
-
+            <div className="mt-4 grid grid-cols-2 gap-3">
               <a
                 href={`tel:+91${phoneNumber}`}
                 onClick={closeMenu}
-                className="flex items-center justify-center gap-2 border border-[#294D36] text-[#294D36] py-3 rounded-full text-xs font-semibold"
+                className="flex items-center justify-center gap-2 rounded-full border border-[#294D36] py-3 text-xs font-semibold text-[#294D36] transition hover:bg-[#294D36]/5"
               >
                 <Phone size={15} />
                 Call Us
@@ -163,9 +168,9 @@ export default function Navbar() {
               <Link
                 to="/booking"
                 onClick={closeMenu}
-                className="flex items-center justify-center gap-2 bg-[#294D36] text-white py-3 rounded-full text-xs font-semibold"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#294D36] py-3 text-xs font-semibold text-white transition hover:bg-[#1D3927]"
               >
-                Book Your Stay
+                Book Now
                 <ChevronRight size={15} />
               </Link>
             </div>

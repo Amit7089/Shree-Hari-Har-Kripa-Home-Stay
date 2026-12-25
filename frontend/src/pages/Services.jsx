@@ -1,442 +1,1044 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import {
-  BedDouble,
-  ShieldCheck,
-  HeartHandshake,
-  MapPin,
-  CalendarCheck,
-  ArrowRight,
-  Check,
-  Phone,
-  Sparkles,
-  Home,
-  ChevronRight,
-} from "lucide-react";
-
+import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
 
-const experiences = [
+import {
+  ArrowRight,
+  ChevronDown,
+  MapPin,
+  Phone,
+  Wifi,
+  Droplets,
+  Bath,
+  CarFront,
+  BedDouble,
+  Utensils,
+  Coffee,
+  Leaf,
+  Sparkles,
+  ShieldCheck,
+  HeartHandshake,
+  WashingMachine,
+  Bus,
+  Ticket,
+  Flower2,
+  Sun,
+  Check,
+  CookingPot,
+  Cake,
+  Wheat,
+  Star,
+  Clock,
+} from "lucide-react";
+
+/* ---------------- IMAGE COMPONENT ---------------- */
+
+function Photo({ src, fallback, alt, className = "" }) {
+  const [image, setImage] = useState(src);
+
+  return (
+    <img
+      src={image}
+      alt={alt}
+      loading="lazy"
+      onError={() => {
+        if (image !== fallback) setImage(fallback);
+      }}
+      className={className}
+    />
+  );
+}
+
+const fallbackPhoto =
+  "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=1200&q=80";
+
+/* ---------------- ANIMATION ---------------- */
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 25 },
+  visible: { opacity: 1, y: 0 },
+};
+
+const reveal = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.09 },
+  },
+};
+
+/* ---------------- FACILITIES ---------------- */
+
+const facilities = [
   {
-    icon: BedDouble,
-    title: "Comfortable Accommodation",
-    description: "Explore our room options and choose a space that suits your stay.",
+    icon: Flower2,
+    title: "सत्संग मिलन कक्ष",
+    subtitle: "Satsang & Gathering Hall",
+    description:
+      "सत्संग, भजन-कीर्तन, आध्यात्मिक चर्चा और परिवार के साथ बैठने के लिए शांत एवं साधारण बैठक व्यवस्था।",
   },
   {
-    icon: Home,
-    title: "Homely Atmosphere",
-    description: "A welcoming place to relax during your visit to the Khajuraho region.",
+    icon: CarFront,
+    title: "वाहन विश्राम एवं पार्किंग",
+    subtitle: "Vehicle Parking",
+    description:
+      "यात्रियों के वाहनों के लिए सुविधाजनक पार्किंग की व्यवस्था।",
+  },
+  {
+    icon: Bath,
+    title: "स्वच्छ स्नानागार",
+    subtitle: "Clean Bathroom",
+    description:
+      "अतिथियों के लिए साफ-सुथरे स्नानागार की सुविधा।",
+  },
+  {
+    icon: Wifi,
+    title: "निःशुल्क Wi-Fi",
+    subtitle: "Free Wi-Fi",
+    description:
+      "अपने परिवार और दोस्तों से जुड़े रहने के लिए इंटरनेट सुविधा।",
+  },
+  {
+    icon: Droplets,
+    title: "स्वच्छ पेयजल",
+    subtitle: "Drinking Water",
+    description:
+      "अतिथियों के लिए स्वच्छ पीने के पानी की सुविधा।",
+  },
+  {
+    icon: BedDouble,
+    title: "आरामदायक कमरे",
+    subtitle: "Comfortable Rooms",
+    description:
+      "साफ-सुथरे और आरामदायक कमरों में सुकून भरा ठहराव।",
+  },
+  {
+    icon: Utensils,
+    title: "घर जैसा भोजन",
+    subtitle: "Homemade Food",
+    description:
+      "नाश्ता, दोपहर का भोजन और रात्रि भोजन के लिए स्वादिष्ट विकल्प।",
   },
   {
     icon: HeartHandshake,
-    title: "Guest Hospitality",
-    description: "A simple and pleasant homestay experience for every visitor.",
+    title: "आत्मीय अतिथि सत्कार",
+    subtitle: "Warm Hospitality",
+    description:
+      "हर अतिथि का स्वागत सम्मान और अपनेपन के साथ।",
+  },
+  {
+    icon: Bus,
+    title: "यात्रा सहायता",
+    subtitle: "Travel Assistance",
+    description:
+      "खजुराहो और आसपास के दर्शनीय स्थलों की यात्रा के लिए मार्गदर्शन।",
+  },
+  {
+    icon: WashingMachine,
+    title: "लॉन्ड्री सहायता",
+    subtitle: "Laundry Assistance",
+    description:
+      "लंबी यात्रा करने वाले अतिथियों के लिए कपड़ों की धुलाई संबंधी सहायता।",
+  },
+  {
+    icon: Ticket,
+    title: "टिकट सहायता",
+    subtitle: "Ticket Assistance",
+    description:
+      "आवश्यकतानुसार ट्रेन और फ्लाइट टिकट संबंधी जानकारी एवं सहायता।",
   },
   {
     icon: ShieldCheck,
-    title: "Guest Convenience",
-    description: "Find useful room and booking information before your visit.",
-  },
-  {
-    icon: MapPin,
-    title: "Convenient Location",
-    description: "Located in Bamitha, Madhya Pradesh, near Khajuraho.",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Easy Booking Enquiry",
-    description: "Share your preferred dates to enquire about your stay.",
+    title: "शांत एवं स्वच्छ वातावरण",
+    subtitle: "Peaceful Environment",
+    description:
+      "आपके आराम के लिए शांत और स्वच्छ वातावरण।",
   },
 ];
 
-const highlights = [
-  "Different room options to explore",
-  "Simple booking enquiry process",
-  "A welcoming homestay atmosphere",
-  "Located in Bamitha near Khajuraho",
+/* ---------------- FOOD DATA ---------------- */
+
+const breakfast = [
+  { name: "पोहा", detail: "गरमागरम और हल्का नाश्ता", icon: "🍲" },
+  { name: "आलू पराठा", detail: "दही और अचार के साथ", icon: "🫓" },
+  { name: "सादा पराठा", detail: "मक्खन या दही के साथ", icon: "🥙" },
+  { name: "समोसा", detail: "कुरकुरा और स्वादिष्ट", icon: "🥟" },
+  { name: "जलेबी", detail: "ताजी और मीठी", icon: "🍯" },
+  { name: "चाय", detail: "गरमागरम दूध वाली चाय", icon: "☕" },
+  { name: "ब्रेड-बटर", detail: "हल्का नाश्ता", icon: "🍞" },
+  { name: "मौसमी फल", detail: "मौसम के अनुसार", icon: "🍎" },
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
+const satvikThali = [
+  "मूंग दाल तड़का",
+  "अरहर दाल",
+  "उड़द दाल (उपलब्धता के अनुसार)",
+  "मौसमी हरी सब्जी",
+  "आलू-गोभी / मिक्स वेज",
+  "ताजा गेहूँ की रोटी",
+  "गरमागरम चावल",
+  "देसी घी",
+  "सादा दही और सलाद",
+  "घर का बना अचार",
+];
+
+const bundelkhandiThali = [
+  "बुंदेलखंडी कढ़ी-पकोड़ा",
+  "देसी घी की बाटी",
+  "मौसमी देशी सब्जी",
+  "बेसन की सब्जी",
+  "मिक्स दाल",
+  "बाजरा / गेहूँ की रोटी",
+  "जीरा राइस",
+  "देसी घी",
+  "सादा दही और सलाद",
+  "घर का बना अचार",
+];
+
+const fastingItems = [
+  "साबूदाना खिचड़ी",
+  "कुट्टू / सिंघाड़े की पूरी",
+  "व्रत वाले जीरा आलू",
+  "मीठा दही",
+  "मौसमी फल",
+];
+
+const extras = [
+  { name: "अतिरिक्त रोटी / बाजरा रोटी", price: "₹15" },
+  { name: "अतिरिक्त देसी घी बाटी", price: "₹35" },
+  { name: "सादा दही (1 कटोरी)", price: "₹30" },
+];
+
+const desserts = [
+  { name: "सूजी / आटा हलवा", price: "₹70" },
+  { name: "चावल की खीर", price: "₹80" },
+];
+
+/* ---------------- SECTION TITLE ---------------- */
+
+function SectionTitle({ label, title, highlight, description }) {
+  return (
+    <div className="mx-auto mb-12 max-w-3xl text-center">
+      <div className="mb-4 inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#A9824B] sm:text-xs">
+        <span className="h-px w-8 bg-[#A9824B]" />
+        {label}
+        <span className="h-px w-8 bg-[#A9824B]" />
+      </div>
+
+      <h2 className="text-3xl font-semibold leading-tight text-[#263E2E] sm:text-4xl lg:text-5xl">
+        {title}
+        <span className="mt-2 block font-serif italic text-[#A9824B]">
+          {highlight}
+        </span>
+      </h2>
+
+      {description && (
+        <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-gray-600 sm:text-base">
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- FOOD LIST ---------------- */
+
+function FoodList({ items }) {
+  return (
+    <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2 text-sm text-gray-700">
+          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EAF0E8] text-[#294735]">
+            <Check size={12} />
+          </span>
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Price({ children }) {
+  return (
+    <span className="shrink-0 rounded-lg bg-[#294735] px-3 py-2 text-xs font-bold text-white">
+      {children}
+    </span>
+  );
+}
+
+/* ---------------- FACILITY ACCORDION ---------------- */
+
+function FacilityAccordion() {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  return (
+    <div className="space-y-3">
+      {facilities.map((item, index) => {
+        const Icon = item.icon;
+        const open = openIndex === index;
+
+        return (
+          <div
+            key={item.title}
+            className={`overflow-hidden rounded-2xl border bg-white transition ${
+              open
+                ? "border-[#B18B52] shadow-md"
+                : "border-[#E9E5DC]"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setOpenIndex(open ? -1 : index)}
+              className="flex w-full items-center gap-4 p-4 text-left sm:p-5"
+              aria-expanded={open}
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF0E8] text-[#294735]">
+                <Icon size={21} />
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-[#294735] sm:text-base">
+                  {item.title}
+                </span>
+                <span className="mt-1 block text-[10px] uppercase tracking-wider text-[#A9824B]">
+                  {item.subtitle}
+                </span>
+              </span>
+
+              <ChevronDown
+                size={19}
+                className={`shrink-0 text-[#A9824B] transition ${
+                  open ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            <AnimatePresence initial={false}>
+              {open && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <p className="border-t border-[#EEEAE1] px-5 py-4 pl-[72px] text-sm leading-7 text-gray-600">
+                    {item.description}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------- MAIN PAGE ---------------- */
 
 export default function Services() {
   return (
     <>
       <Navbar />
 
-      <main className="overflow-x-hidden bg-[#FAF9F6]">
+      <main className="overflow-hidden bg-[#FAF9F5] text-[#294735]">
 
-        {/* MOBILE FIRST HERO */}
-        <section className="relative flex min-h-[490px] items-center overflow-hidden bg-[#20392B] sm:min-h-[540px] lg:min-h-[620px]">
-          <img
-            src="/images/homestay-exterior.webp"
-            alt="Shree Hari Har Kripa Home Stay"
-            className="absolute inset-0 h-full w-full object-cover opacity-40"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
+        {/* HERO */}
+
+        <section className="relative flex min-h-[570px] items-center bg-[#20392B] sm:min-h-[650px]">
+          <Photo
+            src="https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=2000&q=85"
+            fallback={fallbackPhoto}
+            alt="Peaceful nature home stay"
+            className="absolute inset-0 h-full w-full object-cover"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-b from-[#14291e]/70 via-[#20392B]/70 to-[#14291e]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#172D21]/90 via-[#172D21]/65 to-[#172D21]/20" />
 
-          <div className="relative mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 lg:py-24">
+          <div className="relative mx-auto w-full max-w-7xl px-5 py-24 sm:px-8">
             <motion.div
               initial="hidden"
               animate="visible"
-              variants={fadeUp}
-              transition={{ duration: 0.7 }}
-              className="max-w-2xl"
+              variants={reveal}
+              className="max-w-3xl"
             >
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D7B77C]/40 bg-black/20 px-3.5 py-2">
-                <Sparkles size={13} className="text-[#D7B77C]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D7B77C] sm:text-xs">
-                  Shree Hari Har Kripa Home Stay
+              <motion.div
+                variants={fadeUp}
+                className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs text-white backdrop-blur"
+              >
+                <Sparkles size={15} className="text-[#D7B77C]" />
+                SHREE HARI HAR KRIPA HOME STAY
+              </motion.div>
+
+              <motion.h1
+                variants={fadeUp}
+                className="text-4xl font-semibold leading-tight text-white sm:text-5xl md:text-6xl"
+              >
+                सुविधाएँ भी,
+                <span className="mt-2 block font-serif italic text-[#D7B77C]">
+                  स्वाद भी, सुकून भी।
                 </span>
-              </div>
+              </motion.h1>
 
-              <h1 className="text-[38px] font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-                A Place to Stay,
-                <span className="mt-1 block font-serif italic text-[#D7B77C]">
-                  A Place to Relax.
-                </span>
-              </h1>
+              <motion.p
+                variants={fadeUp}
+                className="mt-6 max-w-xl text-sm leading-8 text-white/80 sm:text-base"
+              >
+                बमीठा में आपका स्वागत है। आरामदायक ठहराव,
+                सात्विक भोजन और बुंदेलखंडी मेहमाननवाजी के साथ
+                अपने प्रवास को यादगार बनाइए।
+              </motion.p>
 
-              <p className="mt-5 max-w-lg text-sm leading-7 text-white/75 sm:text-base sm:leading-8">
-                Discover a welcoming homestay experience in Bamitha,
-                near the beautiful Khajuraho region.
-              </p>
-
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to="/rooms"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D7B77C] px-6 py-3.5 text-sm font-bold text-[#20392B] transition hover:bg-white sm:w-auto"
-                >
-                  Explore Our Rooms
-                  <ArrowRight size={17} />
-                </Link>
-
+              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-3">
                 <Link
                   to="/booking"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white hover:text-[#20392B] sm:w-auto"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#D7B77C] px-7 py-4 text-sm font-bold text-[#20392B] transition hover:bg-white"
                 >
-                  Make An Enquiry
+                  Book Your Stay <ArrowRight size={17} />
                 </Link>
-              </div>
-            </motion.div>
-          </div>
 
-          <div className="absolute bottom-0 left-0 right-0 border-t border-white/15 bg-black/20 px-5 py-3 backdrop-blur-sm">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-              <span className="text-[9px] font-semibold tracking-wider text-white/70 sm:text-xs">
-                A WELCOMING STAY EXPERIENCE
-              </span>
-              <span className="flex items-center gap-1.5 text-[10px] text-white/80 sm:text-xs">
-                <MapPin size={13} className="text-[#D7B77C]" />
-                Bamitha, MP
-              </span>
-            </div>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/50 px-7 py-4 text-sm font-bold text-white transition hover:bg-white hover:text-[#20392B]"
+                >
+                  संपर्क करें
+                </Link>
+              </motion.div>
+
+              <motion.div variants={fadeUp} className="mt-9 flex flex-wrap gap-5 text-xs text-white/80">
+                <span className="flex items-center gap-2">
+                  <MapPin size={15} className="text-[#D7B77C]" />
+                  बमीठा, मध्य प्रदेश
+                </span>
+                <span className="flex items-center gap-2">
+                  <Leaf size={15} className="text-[#D7B77C]" />
+                  सात्विक भोजन
+                </span>
+                <span className="flex items-center gap-2">
+                  <HeartHandshake size={15} className="text-[#D7B77C]" />
+                  आत्मीय सत्कार
+                </span>
+              </motion.div>
+            </motion.div>
           </div>
         </section>
 
-        {/* INTRODUCTION */}
-        <section className="px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
-          <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-2 lg:gap-16">
+        {/* INTRO */}
 
+        <section className="px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
             <motion.div
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true }}
               variants={fadeUp}
-              transition={{ duration: 0.6 }}
             >
-              <p className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#B58A45] sm:text-xs">
-                <span className="h-px w-7 bg-[#B58A45]" />
-                ABOUT THE EXPERIENCE
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A9824B]">
+                WELCOME TO OUR HOME STAY
               </p>
 
-              <h2 className="text-[30px] font-semibold leading-tight text-[#294735] sm:text-4xl lg:text-5xl">
-                Simple Comfort.
-                <span className="block font-serif italic text-[#B58A45]">
-                  Memorable Moments.
+              <h2 className="mt-4 text-3xl font-semibold leading-tight sm:text-4xl">
+                यहाँ ठहरना ही नहीं,
+                <span className="mt-2 block font-serif italic text-[#A9824B]">
+                  अपनापन महसूस करना है।
                 </span>
               </h2>
 
-              <p className="mt-5 text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
-                Shree Hari Har Kripa Home Stay welcomes visitors
-                looking for a place to stay in Bamitha, near Khajuraho.
-                Explore our accommodation options and plan your visit
-                with ease.
+              <p className="mt-6 text-sm leading-8 text-gray-600 sm:text-base">
+                Shree Hari Har Kripa Home Stay में हमारा प्रयास है
+                कि हर अतिथि को आराम, स्वच्छता और अपनेपन का अनुभव मिले।
+                यहाँ आपको घर जैसा भोजन, शांत वातावरण और आवश्यक सुविधाएँ मिलेंगी।
               </p>
 
-              <div className="mt-6 space-y-3.5">
-                {highlights.map((item) => (
-                  <div key={item} className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EDE9DD] text-[#294735]">
-                      <Check size={14} />
-                    </div>
-                    <span className="text-sm leading-6 text-[#294735]">
-                      {item}
-                    </span>
+              <div className="mt-7 grid grid-cols-2 gap-3">
+                {[
+                  "शांत वातावरण",
+                  "घर जैसा भोजन",
+                  "स्वच्छ सुविधाएँ",
+                  "आत्मीय सत्कार",
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2 rounded-xl bg-[#F0EFE8] p-3 text-xs font-semibold sm:text-sm">
+                    <Check size={15} className="text-[#A9824B]" />
+                    {item}
                   </div>
                 ))}
               </div>
 
               <Link
                 to="/about"
-                className="mt-7 inline-flex items-center gap-2 border-b border-[#B58A45] pb-1.5 text-sm font-bold text-[#294735]"
+                className="mt-8 inline-flex items-center gap-2 text-sm font-bold hover:text-[#A9824B]"
               >
-                Discover Our Home Stay
-                <ArrowRight size={16} />
+                हमारे बारे में जानें <ArrowRight size={17} />
               </Link>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className="relative"
-            >
-              <img
-                src="/images/room-bedroom.webp"
-                alt="Home Stay Room"
-                className="h-[260px] w-full rounded-2xl object-cover shadow-lg sm:h-[380px] lg:h-[470px]"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
+            <div className="relative">
+              <Photo
+                src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&q=85"
+                fallback={fallbackPhoto}
+                alt="Comfortable home stay interior"
+                className="h-[330px] w-full rounded-[25px] object-cover shadow-lg sm:h-[450px]"
               />
 
-              <div className="absolute bottom-3 left-3 right-3 rounded-xl border border-white/60 bg-white/95 p-4 shadow-lg backdrop-blur sm:bottom-5 sm:left-5 sm:right-5 sm:p-5">
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#B58A45] sm:text-[10px]">
+              <div className="absolute -bottom-5 left-4 rounded-xl bg-white p-5 shadow-lg sm:left-8">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#A9824B]">
                   YOUR HOME AWAY FROM HOME
                 </p>
-                <h3 className="mt-1 text-base font-bold text-[#294735] sm:text-xl">
-                  Welcome to a Comfortable Stay
-                </h3>
+                <h3 className="mt-1 font-bold">सादगी, सेवा और सुकून</h3>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
-        {/* EXPERIENCE CARDS */}
-        <section className="bg-[#F1F0E9] px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
+        {/* FACILITIES */}
+
+        <section className="bg-[#F0EFE8] px-5 py-16 sm:px-8 sm:py-24">
           <div className="mx-auto max-w-7xl">
+            <SectionTitle
+              label="OUR FACILITIES"
+              title="आपकी सुविधा,"
+              highlight="हमारी प्राथमिकता।"
+              description="आपके ठहरने को आरामदायक और यादगार बनाने के लिए उपलब्ध सुविधाओं को जानें।"
+            />
 
-            <div className="mb-9 sm:mb-12">
-              <p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#B58A45] sm:text-xs">
-                <span className="h-px w-7 bg-[#B58A45]" />
-                THE EXPERIENCE
-              </p>
+            <div className="grid items-start gap-10 lg:grid-cols-2">
+              <div className="relative">
+                <Photo
+                  src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85"
+                  fallback={fallbackPhoto}
+                  alt="Comfortable living space"
+                  className="h-[340px] w-full rounded-[25px] object-cover sm:h-[520px]"
+                />
 
-              <h2 className="text-[30px] font-semibold leading-tight text-[#294735] sm:text-4xl lg:text-5xl">
-                A Stay Made
-                <span className="block font-serif italic text-[#B58A45]">
-                  Simple & Comfortable.
-                </span>
-              </h2>
+                <div className="absolute inset-x-0 bottom-0 rounded-b-[25px] bg-gradient-to-t from-black/75 to-transparent p-7 pt-20 text-white">
+                  <p className="text-xs font-bold tracking-widest text-[#D7B77C]">
+                    COMFORT & CARE
+                  </p>
+                  <h3 className="mt-2 text-2xl font-bold">
+                    हर छोटी सुविधा का ध्यान
+                  </h3>
+                </div>
+              </div>
 
-              <p className="mt-4 max-w-xl text-sm leading-7 text-gray-600">
-                Explore the basic aspects of your stay and find
-                the information you need before your visit.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-              {experiences.map((item, index) => {
-                const Icon = item.icon;
-
-                return (
-                  <motion.div
-                    key={item.title}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true }}
-                    variants={fadeUp}
-                    transition={{
-                      duration: 0.45,
-                      delay: index * 0.05,
-                    }}
-                    className="group flex gap-4 rounded-2xl border border-[#e6e2d8] bg-[#FAF9F6] p-4 transition duration-300 hover:border-[#D7B77C] hover:bg-white hover:shadow-lg sm:block sm:p-6 lg:p-7"
-                  >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#294735] text-[#D7B77C] transition group-hover:bg-[#D7B77C] group-hover:text-[#294735] sm:mb-5 sm:h-12 sm:w-12">
-                      <Icon size={21} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-bold leading-5 text-[#294735] sm:text-lg sm:leading-6">
-                        {item.title}
-                      </h3>
-
-                      <p className="mt-1.5 text-xs leading-6 text-gray-500 sm:mt-3 sm:text-sm sm:leading-7">
-                        {item.description}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
+              <div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#A9824B]">
+                  EXPLORE OUR SERVICES
+                </p>
+                <h3 className="mb-6 text-2xl font-bold">
+                  हमारी सुविधाएँ
+                </h3>
+                <FacilityAccordion />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ROOMS SECTION */}
-        <section className="px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
-          <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-2 lg:gap-16">
-            <div className="relative">
-              <img
-                src="/images/corridor.webp"
-                alt="Home Stay Interior"
-                className="h-[250px] w-full rounded-2xl object-cover sm:h-[360px] lg:h-[440px]"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
+        {/* SATSANG ROOM - SIMPLE & NORMAL */}
 
-              <div className="absolute -bottom-4 right-3 max-w-[205px] rounded-xl bg-[#294735] p-4 text-white shadow-xl sm:-bottom-5 sm:right-5 sm:max-w-[240px] sm:p-6">
-                <BedDouble size={23} className="mb-3 text-[#D7B77C]" />
-                <p className="text-base font-bold sm:text-lg">
-                  Find Your Room
-                </p>
-                <p className="mt-1 text-xs leading-5 text-white/65">
-                  Explore available room categories.
-                </p>
+        <section className="px-5 py-16 sm:px-8 sm:py-20">
+          <div className="mx-auto grid max-w-7xl items-center gap-8 overflow-hidden rounded-[25px] border border-[#E8E3D9] bg-white lg:grid-cols-2">
+            <Photo
+              src="https://images.unsplash.com/photo-1511632765486-a01980e01f18?w=1200&q=85"
+              fallback="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=1200&q=80"
+              alt="Simple community gathering space"
+              className="h-[280px] w-full object-cover sm:h-[360px]"
+            />
+
+            <div className="p-7 sm:p-10">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F0EFE8] text-[#294735]">
+                <Flower2 size={25} />
               </div>
-            </div>
 
-            <div className="pt-5 lg:pl-6">
-              <p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#B58A45] sm:text-xs">
-                <span className="h-px w-7 bg-[#B58A45]" />
-                ACCOMMODATION
+              <p className="text-xs font-bold uppercase tracking-widest text-[#A9824B]">
+                PEACE & TOGETHERNESS
               </p>
 
-              <h2 className="text-[30px] font-semibold leading-tight text-[#294735] sm:text-4xl lg:text-5xl">
-                Choose a Room
-                <span className="block font-serif italic text-[#B58A45]">
-                  That Suits You.
-                </span>
+              <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
+                सत्संग मिलन कक्ष
               </h2>
 
-              <p className="mt-5 text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
-                Explore the available room categories and select
-                an option that matches your travel requirements.
+              <p className="mt-1 font-serif italic text-[#A9824B]">
+                Satsang & Gathering Hall
+              </p>
+
+              <p className="mt-5 text-sm leading-8 text-gray-600">
+                सत्संग, भजन-कीर्तन, आध्यात्मिक चर्चा और परिवार के
+                साथ बैठने के लिए एक साधारण एवं शांत बैठक स्थान।
+                यहाँ सभी मिलकर कुछ अच्छे पल बिता सकते हैं।
               </p>
 
               <Link
-                to="/rooms"
-                className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-[#294735] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#20392B] sm:inline-flex sm:w-auto"
+                to="/contact"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[#294735] hover:text-[#A9824B]"
               >
-                Explore All Rooms
-                <ChevronRight size={18} />
+                अधिक जानकारी लें <ArrowRight size={17} />
               </Link>
             </div>
           </div>
         </section>
 
-        {/* LOCATION */}
-        <section className="bg-[#20392B] px-5 py-14 text-white sm:px-8 sm:py-20 lg:py-24">
-          <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-2 lg:gap-14">
+        {/* PARKING - NEW REALISTIC PHOTO */}
+
+        <section className="bg-[#F0EFE8] px-5 py-16 sm:px-8 sm:py-20">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2">
             <div>
-              <p className="mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-[#D7B77C] sm:text-xs">
-                <span className="h-px w-7 bg-[#D7B77C]" />
-                OUR LOCATION
+              <p className="text-xs font-bold uppercase tracking-widest text-[#A9824B]">
+                TRAVEL COMFORT
               </p>
 
-              <h2 className="text-[32px] font-semibold leading-tight sm:text-4xl lg:text-5xl">
-                Your Stay in
-                <span className="block font-serif italic text-[#D7B77C]">
-                  Bamitha.
+              <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">
+                यात्रियों के लिए
+                <span className="mt-2 block font-serif italic text-[#A9824B]">
+                  वाहन विश्राम एवं पार्किंग।
                 </span>
               </h2>
 
-              <p className="mt-5 text-sm leading-7 text-white/65 sm:text-base sm:leading-8">
-                Visit Shree Hari Har Kripa Home Stay in Bamitha,
-                Madhya Pradesh, near the Khajuraho area. Explore
-                our accommodation and plan your stay.
+              <p className="mt-5 text-sm leading-8 text-gray-600">
+                यात्रा के दौरान अपने वाहन को सुविधाजनक स्थान पर
+                रखने के लिए पार्किंग की व्यवस्था के बारे में
+                हमसे जानकारी प्राप्त करें।
               </p>
 
-              <div className="mt-6 flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#D7B77C]">
-                  <MapPin size={20} />
-                </div>
+              <Link
+                to="/contact"
+                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#294735] px-6 py-4 text-sm font-bold text-white transition hover:bg-[#A9824B]"
+              >
+                जानकारी प्राप्त करें <ArrowRight size={17} />
+              </Link>
+            </div>
+
+            <div className="relative">
+              <Photo
+                src="https://images.unsplash.com/photo-1590674899484-d5640e854abe?w=1200&q=85"
+                fallback="https://images.unsplash.com/photo-1506523097468-6e4b9b8f6a4c?w=1200&q=80"
+                alt="Vehicle parking area"
+                className="h-[300px] w-full rounded-[25px] object-cover shadow-lg sm:h-[390px]"
+              />
+
+              <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-xl bg-white p-4 shadow-lg">
+                <CarFront size={28} className="text-[#A9824B]" />
                 <div>
-                  <p className="text-sm font-semibold">Bamitha, Madhya Pradesh</p>
-                  <p className="mt-0.5 text-xs text-white/50">Near Khajuraho</p>
+                  <p className="text-sm font-bold">वाहन पार्किंग</p>
+                  <p className="text-xs text-gray-500">Vehicle Parking</p>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FOOD SECTION */}
+
+        <section className="px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-7xl">
+            <SectionTitle
+              label="HOMEMADE FOOD"
+              title="भोजन में स्वाद,"
+              highlight="हर निवाले में अपनापन।"
+              description="सुबह के नाश्ते से लेकर दोपहर और रात्रि के भोजन तक घर की रसोई के स्वाद का आनंद लें।"
+            />
+
+            {/* BREAKFAST */}
+
+            <div className="grid gap-6 lg:grid-cols-[0.75fr_1.25fr]">
+              <div className="rounded-[25px] bg-[#294735] p-7 text-white sm:p-9">
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#D7B77C] text-[#294735]">
+                  <Coffee size={27} />
+                </div>
+
+                <p className="text-xs font-bold tracking-widest text-[#D7B77C]">
+                  GOOD MORNING
+                </p>
+
+                <h3 className="mt-3 text-3xl font-bold">
+                  सुबह का नाश्ता
+                </h3>
+
+                <p className="mt-1 font-serif italic text-xl text-[#D7B77C]">
+                  Breakfast
+                </p>
+
+                <p className="mt-5 text-sm leading-8 text-white/75">
+                  सुबह की शुरुआत गरमागरम चाय, पोहा, पराठा और
+                  स्वादिष्ट नाश्ते के साथ।
+                </p>
+
+                <div className="mt-7 flex items-center gap-2 text-xs text-white/70">
+                  <Sun size={16} className="text-[#D7B77C]" />
+                  स्वादिष्ट सुबह की शुरुआत
+                </div>
+              </div>
+
+              <div className="rounded-[25px] border border-[#E8E3D9] bg-white p-6 sm:p-8">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold tracking-widest text-[#A9824B]">
+                      BREAKFAST MENU
+                    </p>
+                    <h3 className="mt-2 text-xl font-bold sm:text-2xl">
+                      नाश्ते में उपलब्ध विकल्प
+                    </h3>
+                  </div>
+                  <Coffee size={26} className="text-[#A9824B]" />
+                </div>
+
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {breakfast.map((item) => (
+                    <div
+                      key={item.name}
+                      className="flex items-center gap-3 rounded-xl bg-[#F8F7F2] p-3.5 transition hover:bg-[#F0EFE8]"
+                    >
+                      <span className="text-2xl">{item.icon}</span>
+                      <div>
+                        <h4 className="text-sm font-bold">{item.name}</h4>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {item.detail}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-5 text-xs leading-6 text-gray-500">
+                  नाश्ते के व्यंजन उपलब्धता और पूर्व अनुरोध के अनुसार दिए जाएँगे।
+                </p>
+              </div>
+            </div>
+
+            {/* SATVIK FOOD */}
+
+            <div className="mt-8 grid overflow-hidden rounded-[25px] border border-[#E8E3D9] bg-white lg:grid-cols-2">
+              <div className="p-7 sm:p-10">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF0E8] text-[#294735]">
+                  <Leaf size={26} />
+                </div>
+
+                <p className="text-xs font-bold tracking-widest text-[#A9824B]">
+                  PURE & SATVIK
+                </p>
+
+                <h3 className="mt-3 text-2xl font-bold sm:text-3xl">
+                  सात्विक घर का भोजन
+                </h3>
+
+                <p className="mt-4 text-sm leading-8 text-gray-600">
+                  सादगी और शुद्धता के साथ तैयार घर जैसा भोजन।
+                  अनुरोध पर बिना लहसुन-प्याज का सात्विक भोजन भी
+                  बनाया जा सकता है।
+                </p>
+
+                <div className="mt-6 space-y-3">
+                  {[
+                    "ताजा घर का बना भोजन",
+                    "बिना लहसुन-प्याज का विकल्प",
+                    "मौसमी हरी सब्जियाँ",
+                    "देसी घी और घर की दाल",
+                  ].map((item) => (
+                    <div key={item} className="flex items-center gap-3 text-sm">
+                      <Check size={16} className="text-[#A9824B]" />
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <Photo
+                src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=1200&q=85"
+                fallback="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1200&q=80"
+                alt="Indian vegetarian homemade food"
+                className="h-[300px] w-full object-cover lg:h-full"
+              />
+            </div>
+
+            {/* SPECIAL THALI HEADING */}
+
+            <div className="mb-9 mt-20 text-center">
+              <p className="text-xs font-bold tracking-widest text-[#A9824B]">
+                LUNCH & DINNER
+              </p>
+
+              <h3 className="mt-3 text-2xl font-bold sm:text-4xl">
+                दोपहर एवं रात्रि की विशेष थालियाँ
+              </h3>
+
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-gray-600">
+                पारंपरिक भारतीय और बुंदेलखंडी स्वाद से सजी विशेष थालियाँ।
+              </p>
+            </div>
+
+            <div className="grid gap-7 lg:grid-cols-2">
+
+              {/* SATVIK THALI */}
+
+              <div className="overflow-hidden rounded-[25px] border border-[#E8E3D9] bg-white shadow-sm">
+                <div className="relative h-60">
+                  <Photo
+                    src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1200&q=85"
+                    fallback="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=1200&q=80"
+                    alt="Indian vegetarian thali"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                  <div className="absolute bottom-5 left-6 text-white">
+                    <p className="text-xs font-bold tracking-widest text-[#D7B77C]">
+                      HOMEMADE MEAL
+                    </p>
+                    <h3 className="mt-2 text-2xl font-bold">
+                      सात्विक घर की थाली
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-semibold">शुद्ध सात्विक भोजन</p>
+                    <Price>कीमत के लिए संपर्क करें</Price>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-7 text-gray-600">
+                    दाल, मौसमी सब्जियों, रोटी, चावल और देसी घी के साथ
+                    घर की पारंपरिक थाली।
+                  </p>
+
+                  <FoodList items={satvikThali} />
+                </div>
+              </div>
+
+              {/* BUNDELKHANDI THALI */}
+
+              <div className="overflow-hidden rounded-[25px] border border-[#E8E3D9] bg-white shadow-sm">
+                <div className="relative h-60">
+                  <Photo
+                    src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&q=85"
+                    fallback="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=1200&q=80"
+                    alt="Traditional Indian meal"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent" />
+                  <div className="absolute bottom-5 left-6 text-white">
+                    <p className="text-xs font-bold tracking-widest text-[#D7B77C]">
+                      BUNDELKHAND SPECIAL
+                    </p>
+                    <h3 className="mt-2 text-2xl font-bold">
+                      शाही बुंदेलखंडी थाली
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="p-6 sm:p-8">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-semibold">बुंदेलखंडी पारंपरिक स्वाद</p>
+                    <Price>कीमत के लिए संपर्क करें</Price>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-7 text-gray-600">
+                    कढ़ी-पकोड़ा, देसी घी की बाटी और पारंपरिक देशी
+                    व्यंजनों के स्वाद से भरपूर थाली।
+                  </p>
+
+                  <FoodList items={bundelkhandiThali} />
+                </div>
+              </div>
+            </div>
+
+            {/* FASTING THALI */}
+
+            <div className="mt-8 grid overflow-hidden rounded-[25px] bg-[#294735] text-white lg:grid-cols-[0.8fr_1.2fr]">
+              <div className="p-7 sm:p-9">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#D7B77C] text-[#294735]">
+                  <Wheat size={25} />
+                </div>
+
+                <p className="text-xs font-bold tracking-widest text-[#D7B77C]">
+                  FASTING SPECIAL
+                </p>
+
+                <h3 className="mt-3 text-2xl font-bold">
+                  व्रत / फलाहारी थाली
+                </h3>
+
+                <p className="mt-2 text-sm text-white/70">
+                  अनुरोध पर उपलब्ध
+                </p>
+
+                <div className="mt-6 inline-flex rounded-xl bg-[#D7B77C] px-5 py-3 text-lg font-bold text-[#20392B]">
+                  ₹200 / थाली
+                </div>
+              </div>
+
+              <div className="bg-white p-7 text-[#294735] sm:p-9">
+                <p className="text-sm font-bold">थाली में शामिल</p>
+                <FoodList items={fastingItems} />
+              </div>
+            </div>
+
+            {/* ADD ONS */}
+
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+              <div className="rounded-[25px] border border-[#E8E3D9] bg-white p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <CookingPot size={25} className="text-[#A9824B]" />
+                  <h3 className="text-xl font-bold">अतिरिक्त व्यंजन</h3>
+                </div>
+
+                <div className="mt-7 space-y-5">
+                  {extras.map((item) => (
+                    <div key={item.name} className="flex items-center justify-between gap-4 border-b border-dashed border-[#E5E1D7] pb-4 last:border-0">
+                      <p className="text-sm text-gray-700">{item.name}</p>
+                      <Price>{item.price}</Price>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-[25px] border border-[#E8E3D9] bg-white p-6 sm:p-8">
+                <div className="flex items-center gap-3">
+                  <Cake size={25} className="text-[#A9824B]" />
+                  <h3 className="text-xl font-bold">घर की मिठाई</h3>
+                </div>
+
+                <div className="mt-7 space-y-5">
+                  {desserts.map((item) => (
+                    <div key={item.name} className="flex items-center justify-between gap-4 border-b border-dashed border-[#E5E1D7] pb-4 last:border-0">
+                      <p className="text-sm text-gray-700">{item.name}</p>
+                      <Price>{item.price}</Price>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* FOOD NOTE */}
+
+            <div className="mt-8 rounded-2xl border border-[#E8E3D9] bg-white p-5 sm:p-7">
+              <div className="flex items-start gap-3">
+                <Leaf size={22} className="mt-1 shrink-0 text-[#A9824B]" />
+                <div>
+                  <h4 className="font-bold">भोजन संबंधी विशेष सूचना</h4>
+                  <p className="mt-2 text-sm leading-7 text-gray-600">
+                    भोजन बिना लहसुन-प्याज के सात्विक पद्धति से भी
+                    बनाया जा सकता है। कृपया विशेष भोजन और फलाहारी
+                    थाली के लिए पहले से अनुरोध करें। व्यंजन मौसम और
+                    उपलब्धता के अनुसार बदल सकते हैं।
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* FOOD CTA */}
+
+            <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-[25px] bg-[#20392B] p-7 text-center text-white md:flex-row md:text-left">
+              <div>
+                <p className="text-xs font-bold tracking-widest text-[#D7B77C]">
+                  FOOD ENQUIRY
+                </p>
+                <h3 className="mt-2 text-xl font-bold sm:text-2xl">
+                  अपनी पसंद के भोजन के लिए पूछताछ करें
+                </h3>
+                <p className="mt-2 text-sm text-white/70">
+                  भोजन की उपलब्धता और कीमत जानने के लिए संपर्क करें।
+                </p>
               </div>
 
               <Link
                 to="/contact"
-                className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-[#D7B77C] px-6 py-3.5 text-sm font-bold text-[#20392B] transition hover:bg-white sm:inline-flex sm:w-auto"
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#D7B77C] px-6 py-4 text-sm font-bold text-[#20392B] hover:bg-white"
               >
-                Contact Us
-                <ArrowRight size={17} />
+                भोजन की पूछताछ करें <ArrowRight size={17} />
               </Link>
             </div>
-
-            <img
-              src="/images/homestay-exterior.webp"
-              alt="Home Stay Exterior"
-              className="h-[250px] w-full rounded-2xl object-cover sm:h-[360px] lg:h-[420px]"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeUp}
-            transition={{ duration: 0.6 }}
-            className="mx-auto max-w-5xl rounded-3xl border border-[#e8e3d7] bg-white px-5 py-10 text-center shadow-sm sm:px-10 sm:py-14 lg:px-16 lg:py-16"
-          >
-            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#F1F0E9] text-[#B58A45] sm:h-14 sm:w-14">
-              <CalendarCheck size={24} />
+        {/* ROOMS & NEARBY */}
+
+        <section className="bg-[#F0EFE8] px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-2">
+            <Photo
+              src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1200&q=85"
+              fallback={fallbackPhoto}
+              alt="Comfortable guest room"
+              className="h-[310px] w-full rounded-[25px] object-cover shadow-lg sm:h-[420px]"
+            />
+
+            <div>
+              <p className="text-xs font-bold tracking-widest text-[#A9824B]">
+                EXPLORE KHAJURAHO
+              </p>
+
+              <h2 className="mt-3 text-3xl font-semibold sm:text-4xl">
+                आराम से ठहरें,
+                <span className="mt-2 block font-serif italic text-[#A9824B]">
+                  खजुराहो को करीब से जानें।
+                </span>
+              </h2>
+
+              <p className="mt-5 text-sm leading-8 text-gray-600">
+                अपने ठहरने के लिए उपलब्ध कमरों को देखें और खजुराहो
+                तथा आसपास के दर्शनीय स्थलों की यात्रा की योजना बनाएँ।
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  to="/rooms"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#294735] px-6 py-4 text-sm font-bold text-white hover:bg-[#20392B]"
+                >
+                  कमरे देखें <ArrowRight size={17} />
+                </Link>
+
+                <Link
+                  to="/nearby-places"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#294735]/30 px-6 py-4 text-sm font-bold text-[#294735] hover:bg-white"
+                >
+                  आसपास के स्थल <MapPin size={17} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FINAL CTA */}
+
+        <section className="bg-[#20392B] px-5 py-20 text-center text-white sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-4xl">
+            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D7B77C] text-[#20392B]">
+              <HeartHandshake size={27} />
             </div>
 
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#B58A45] sm:text-xs">
-              PLAN YOUR VISIT
+            <p className="text-xs font-bold tracking-[0.2em] text-[#D7B77C]">
+              WE LOOK FORWARD TO WELCOMING YOU
             </p>
 
-            <h2 className="text-[28px] font-semibold leading-tight text-[#294735] sm:text-4xl lg:text-5xl">
-              We Would Be Happy
-              <span className="block font-serif italic text-[#B58A45]">
-                To Welcome You.
+            <h2 className="mt-4 text-3xl font-semibold sm:text-4xl lg:text-5xl">
+              आपका स्वागत है,
+              <span className="mt-2 block font-serif italic text-[#D7B77C]">
+                अपने घर जैसे ठिकाने पर।
               </span>
             </h2>
 
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-500">
-              Explore our rooms and send a booking enquiry for
-              your preferred dates.
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-white/70">
+              अपने ठहरने की तारीख, कमरे और भोजन की जानकारी के लिए
+              हमसे संपर्क करें।
             </p>
 
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 to="/booking"
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#294735] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#20392B]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#D7B77C] px-7 py-4 text-sm font-bold text-[#20392B] hover:bg-white"
               >
-                Enquire For Your Stay
-                <ArrowRight size={17} />
+                Book Your Stay <ArrowRight size={17} />
               </Link>
 
               <a
                 href="tel:9893520532"
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#294735]/20 px-7 py-3.5 text-sm font-bold text-[#294735] transition hover:bg-[#F1F0E9]"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-7 py-4 text-sm font-bold text-white hover:bg-white hover:text-[#20392B]"
               >
-                <Phone size={17} />
-                Call Us
+                <Phone size={17} /> Call Us
               </a>
             </div>
-          </motion.div>
+          </div>
         </section>
-
       </main>
 
       <Footer />

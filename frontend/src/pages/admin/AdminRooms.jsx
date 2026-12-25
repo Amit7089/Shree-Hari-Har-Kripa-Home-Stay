@@ -1,5 +1,10 @@
-
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -18,9 +23,23 @@ const API_URL = (
 const MAX_IMAGES = 10;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
+const ROOM_CATEGORIES = [
+  { value: "balcony", label: "Balcony / Deluxe" },
+  { value: "vaibhav", label: "Vaibhav / AC Deluxe" },
+  { value: "standard", label: "Standard" },
+];
+
+const getCategoryLabel = (category) => {
+  return (
+    ROOM_CATEGORIES.find((item) => item.value === category)?.label ||
+    "Category not selected"
+  );
+};
+
 const emptyForm = {
   roomId: "",
   name: "",
+  category: "",
   subtitle: "",
   description: "",
   longDescription: "",
@@ -90,6 +109,9 @@ export default function AdminRooms() {
 
   const [mobileMenu, setMobileMenu] = useState(false);
 
+  // Store preview URLs to avoid revoking them on every state update.
+  const previewUrlsRef = useRef(new Set());
+
   const getToken = () => sessionStorage.getItem("adminToken");
 
   const handleUnauthorized = () => {
@@ -141,14 +163,16 @@ export default function AdminRooms() {
     fetchRooms();
   }, [fetchRooms]);
 
-  // Clean up temporary local image previews
+  // Revoke all remaining previews only when this page unmounts.
   useEffect(() => {
     return () => {
-      selectedFiles.forEach((item) => {
-        URL.revokeObjectURL(item.preview);
+      previewUrlsRef.current.forEach((url) => {
+        URL.revokeObjectURL(url);
       });
+
+      previewUrlsRef.current.clear();
     };
-  }, [selectedFiles]);
+  }, []);
 
   const stats = useMemo(() => ({
     total: rooms.length,
@@ -187,6 +211,7 @@ export default function AdminRooms() {
   const clearSelectedFiles = () => {
     selectedFiles.forEach((item) => {
       URL.revokeObjectURL(item.preview);
+      previewUrlsRef.current.delete(item.preview);
     });
 
     setSelectedFiles([]);
@@ -217,6 +242,7 @@ export default function AdminRooms() {
     setForm({
       roomId: room.roomId || "",
       name: room.name || "",
+      category: room.category || "",
       subtitle: room.subtitle || "",
       description: room.description || "",
       longDescription: room.longDescription || "",
@@ -260,7 +286,6 @@ export default function AdminRooms() {
     }));
   };
 
-  // Add existing public image URL
   const addImage = () => {
     const url = imageInput.trim();
 
@@ -296,13 +321,13 @@ export default function AdminRooms() {
     }
   };
 
-  // Select local images
   const handleFileSelect = (e) => {
     const files = Array.from(e.target.files || []);
 
     if (!files.length) return;
 
-    const remaining = MAX_IMAGES - form.images.length - selectedFiles.length;
+    const remaining =
+      MAX_IMAGES - form.images.length - selectedFiles.length;
 
     if (files.length > remaining) {
       setError(`You can select only ${remaining} more photo(s).`);
@@ -323,9 +348,13 @@ export default function AdminRooms() {
         continue;
       }
 
+      const preview = URL.createObjectURL(file);
+
+      previewUrlsRef.current.add(preview);
+
       validFiles.push({
         file,
-        preview: URL.createObjectURL(file),
+        preview,
       });
     }
 
@@ -334,7 +363,6 @@ export default function AdminRooms() {
     e.target.value = "";
   };
 
-  // Remove existing URL or uploaded image
   const removeImage = (index) => {
     setForm((prev) => ({
       ...prev,
@@ -345,13 +373,13 @@ export default function AdminRooms() {
     }));
   };
 
-  // Remove a newly selected local image
   const removeSelectedFile = (index) => {
     setSelectedFiles((prev) => {
       const item = prev[index];
 
       if (item) {
         URL.revokeObjectURL(item.preview);
+        previewUrlsRef.current.delete(item.preview);
       }
 
       return prev.filter((_, i) => i !== index);
@@ -367,7 +395,7 @@ export default function AdminRooms() {
     }));
   };
 
-  // Upload local files to Cloudinary
+  // Cloudinary image upload with readable server error handling.
   const uploadImages = async (token) => {
     if (!selectedFiles.length) {
       return {
@@ -393,7 +421,17 @@ export default function AdminRooms() {
       }
     );
 
-    const data = await response.json();
+    const responseText = await response.text();
+
+    let data = {};
+
+    try {
+      data = responseText ? JSON.parse(responseText) : {};
+    } catch {
+      data = {
+        message: responseText.slice(0, 300),
+      };
+    }
 
     if (response.status === 401 || response.status === 403) {
       handleUnauthorized();
@@ -401,20 +439,27 @@ export default function AdminRooms() {
     }
 
     if (!response.ok || !data.success) {
-      throw new Error(data.message || "Cloudinary upload failed.");
+      const detail =
+        data.message || `Server returned HTTP ${response.status}.`;
+
+      throw new Error(`Image upload failed: ${detail}`);
     }
 
-    if (!Array.isArray(data.images)) {
-      throw new Error("Invalid image upload response.");
+    if (
+      !Array.isArray(data.images) ||
+      data.images.length !== selectedFiles.length
+    ) {
+      throw new Error("Invalid image upload response from server.");
     }
 
     return {
-      images: data.images.map((item) => item.url),
-      imagePublicIds: data.images.map((item) => item.publicId),
+      images: data.images.map((item) => item.url).filter(Boolean),
+      imagePublicIds: data.images.map(
+        (item) => item.publicId || ""
+      ),
     };
   };
-
-  const handleSubmit = async (e) => {
+    const handleSubmit = async (e) => {
     e.preventDefault();
 
     const token = getToken();
@@ -429,13 +474,36 @@ export default function AdminRooms() {
       return;
     }
 
+    if (
+      !editingId &&
+      !/^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$/.test(form.roomId.trim())
+    ) {
+      setError("Room ID can contain letters, numbers and single hyphens.");
+      return;
+    }
+
     if (!form.name.trim()) {
       setError("Please enter a room name.");
       return;
     }
 
+    if (!form.category) {
+      setError("Please select a room category.");
+      return;
+    }
+
+    if (!form.description.trim()) {
+      setError("Please enter a short room description.");
+      return;
+    }
+
     if (!form.images.length && !selectedFiles.length) {
       setError("Please add at least one room photo.");
+      return;
+    }
+
+    if (form.images.length + selectedFiles.length > MAX_IMAGES) {
+      setError(`Maximum ${MAX_IMAGES} photos are allowed.`);
       return;
     }
 
@@ -463,12 +531,9 @@ export default function AdminRooms() {
         imagePublicIds: [],
       };
 
-      // Upload selected images first
       if (selectedFiles.length) {
         setUploading(true);
-
         uploaded = await uploadImages(token);
-
         setUploading(false);
       }
 
@@ -486,6 +551,10 @@ export default function AdminRooms() {
         ...form,
         roomId: form.roomId.trim().toLowerCase(),
         name: form.name.trim(),
+        category: form.category,
+        subtitle: form.subtitle.trim(),
+        description: form.description.trim(),
+        longDescription: form.longDescription.trim(),
         price: Number(form.price),
         maxGuests: Number(form.maxGuests),
         images: finalImages,
@@ -521,6 +590,7 @@ export default function AdminRooms() {
       clearSelectedFiles();
       setModalOpen(false);
       setForm({ ...emptyForm });
+      setEditingId(null);
 
       notifySuccess(
         editingId
@@ -593,9 +663,13 @@ export default function AdminRooms() {
       return;
     }
 
-    if (!window.confirm(
-      `Remove ${room.name} from the public website?`
-    )) return;
+    if (
+      !window.confirm(
+        `Remove ${room.name} from the public website?`
+      )
+    ) {
+      return;
+    }
 
     try {
       setError("");
@@ -622,6 +696,7 @@ export default function AdminRooms() {
       }
 
       notifySuccess(`${room.name} was removed from the public listing.`);
+
       await fetchRooms();
     } catch (err) {
       setError(err.message || "Unable to remove room.");
@@ -734,8 +809,7 @@ export default function AdminRooms() {
       tone: "bg-amber-50 text-amber-700",
     },
   ];
-
-  return (
+    return (
     <div className="min-h-screen bg-[#F6F6F1] text-[#263D30]">
 
       {/* Mobile Sidebar */}
@@ -837,6 +911,7 @@ export default function AdminRooms() {
           >
             <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-[35px] border-white/5" />
             <div className="absolute -bottom-20 right-36 h-52 w-52 rounded-full bg-[#D7B77C]/10" />
+
             <div className="absolute right-10 top-10 hidden text-[#D7B77C]/10 sm:block">
               <House size={150} strokeWidth={0.7} />
             </div>
@@ -855,8 +930,8 @@ export default function AdminRooms() {
                 </h2>
 
                 <p className="mt-3 max-w-xl text-sm leading-6 text-white/65">
-                  Manage room information, photos, facilities, pricing and
-                  availability from one convenient dashboard.
+                  Manage room information, categories, photos, facilities,
+                  pricing and availability from one convenient dashboard.
                 </p>
               </div>
 
@@ -1048,7 +1123,6 @@ export default function AdminRooms() {
                   transition={{ delay: Math.min(index * 0.05, 0.3) }}
                   className="group overflow-hidden rounded-2xl border border-[#E9E7DF] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
-                  {/* Room Image */}
                   <div className="relative h-60 overflow-hidden bg-[#E9EDE5]">
                     {room.images?.[0] ? (
                       <img
@@ -1108,14 +1182,21 @@ export default function AdminRooms() {
                     </div>
                   </div>
 
-                  {/* Room Details */}
                   <div className="p-5">
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <span className="rounded-lg bg-[#294735]/10 px-3 py-2 text-xs font-bold text-[#294735]">
+                        {getCategoryLabel(room.category)}
+                      </span>
+                      <span className="text-[11px] text-gray-400">
+                        {room.size || "Size not specified"}
+                      </span>
+                    </div>
+
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-xs font-medium text-gray-400">
                           Price per night
                         </p>
-
                         <div className="mt-1 flex items-center gap-1 text-2xl font-bold text-[#294735]">
                           <IndianRupee size={20} />
                           {formatPrice(room.price)}
@@ -1126,7 +1207,6 @@ export default function AdminRooms() {
                         <p className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
                           Capacity
                         </p>
-
                         <p className="mt-1 flex items-center gap-1 text-sm font-bold text-[#294735]">
                           <Users size={15} />
                           {room.maxGuests || 2} Guests
@@ -1177,7 +1257,6 @@ export default function AdminRooms() {
                       </div>
                     </div>
 
-                    {/* Actions */}
                     <div className="mt-5 grid grid-cols-2 gap-2 border-t border-gray-100 pt-4">
                       <button
                         onClick={() => openEditModal(room)}
@@ -1294,12 +1373,13 @@ export default function AdminRooms() {
                         Basic Information
                       </h3>
                       <p className="text-xs text-gray-400">
-                        Room name and description
+                        Room name, category and description
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
                     <div>
                       <label className={labelClass}>Room ID *</label>
                       <input
@@ -1308,9 +1388,9 @@ export default function AdminRooms() {
                         onChange={handleChange}
                         required
                         disabled={!!editingId}
-                        pattern="[a-zA-Z0-9-]+"
+                        pattern="^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$"
                         title="Use letters, numbers and hyphens only."
-                        placeholder="e.g. premium"
+                        placeholder="e.g. bataynam-room"
                         className={inputClass}
                       />
                       <p className="mt-1 text-[10px] text-gray-400">
@@ -1325,9 +1405,38 @@ export default function AdminRooms() {
                         value={form.name}
                         onChange={handleChange}
                         required
-                        placeholder="Premium Room"
+                        placeholder="बटायनम कक्ष"
                         className={inputClass}
                       />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className={labelClass}>
+                        Room Category *
+                      </label>
+
+                      <select
+                        name="category"
+                        value={form.category}
+                        onChange={handleChange}
+                        required
+                        className={inputClass}
+                      >
+                        <option value="">Select Room Category</option>
+
+                        {ROOM_CATEGORIES.map((category) => (
+                          <option
+                            key={category.value}
+                            value={category.value}
+                          >
+                            {category.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      <p className="mt-1 text-[10px] text-gray-400">
+                        Select the category in which this room should appear on the website.
+                      </p>
                     </div>
 
                     <div className="sm:col-span-2">
@@ -1451,7 +1560,7 @@ export default function AdminRooms() {
                         name="size"
                         value={form.size}
                         onChange={handleChange}
-                        placeholder="e.g. Spacious Room"
+                        placeholder="e.g. 10 × 12"
                         className={inputClass}
                       />
                     </div>
@@ -1488,7 +1597,6 @@ export default function AdminRooms() {
                     </div>
                   </div>
 
-                  {/* File Upload */}
                   <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C9D4C9] bg-[#F7F9F5] px-5 py-8 text-center transition hover:border-[#294735] hover:bg-[#F0F4ED]">
                     <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#294735]/10 text-[#294735]">
                       <UploadCloud size={28} />
@@ -1508,7 +1616,7 @@ export default function AdminRooms() {
 
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      accept="image/jpeg,image/png,image/webp"
                       multiple
                       onChange={handleFileSelect}
                       disabled={saving || uploading}
@@ -1548,9 +1656,10 @@ export default function AdminRooms() {
                     </div>
                   </div>
 
-                  {/* Existing images */}
+                  {/* Image Previews */}
                   {(form.images.length > 0 || selectedFiles.length > 0) ? (
                     <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+
                       {form.images.map((image, index) => (
                         <div
                           key={`${image}-${index}`}
@@ -1593,7 +1702,7 @@ export default function AdminRooms() {
 
                         return (
                           <div
-                            key={`${item.file.name}-${index}`}
+                            key={`${item.file.name}-${item.preview}`}
                             className="group relative overflow-hidden rounded-xl border border-[#D7B77C] bg-[#F7F7F2]"
                           >
                             <img

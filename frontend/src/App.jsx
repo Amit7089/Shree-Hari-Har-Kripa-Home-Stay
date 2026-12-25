@@ -14,6 +14,7 @@ import FAQ from "./pages/FAQ";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsConditions from "./pages/TermsConditions";
 import Reviews from "./pages/Reviews";
+import NearbyPlaces from "./pages/NearbyPlaces";
 import NotFound from "./pages/NotFound";
 
 // Admin Pages
@@ -67,6 +68,7 @@ function App() {
 
         {/* REVIEWS */}
         <Route path="/reviews" element={<Reviews />} />
+        <Route path="/nearby-places" element={<NearbyPlaces />} />
 
         {/* LEGAL PAGES */}
         <Route

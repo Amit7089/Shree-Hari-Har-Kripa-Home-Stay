@@ -52,14 +52,20 @@ const roomSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    category: {
+      type: String,
+      enum: ["balcony", "vaibhav", "standard"],
+      required: true,
+      trim: true,
+    },
     images: {
       type: [String],
       default: [],
     },
     imagePublicIds: {
-  type: [String],
-  default: [],
-},
+      type: [String],
+      default: [],
+    },
     facilities: {
       type: [{ name: String }],
       default: [],
@@ -69,7 +75,7 @@ const roomSchema = new mongoose.Schema(
       default: true,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Room = mongoose.model("Room", roomSchema);

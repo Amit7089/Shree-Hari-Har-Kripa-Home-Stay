@@ -12,6 +12,7 @@ import {
   Send,
   CheckCircle2,
   Navigation,
+  Globe,
 } from "lucide-react";
 
 import Navbar from "../components/common/Navbar";
@@ -30,9 +31,11 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
 
   const phoneNumber = "9893520532";
+  const emailAddress = "shrihariharkripahomestay@gmail.com";
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setSubmitted(false);
   };
 
   const handleSubmit = (e) => {
@@ -54,7 +57,7 @@ ${form.message}
       whatsappMessage
     )}`;
 
-    window.open(whatsappUrl, "_blank");
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     setSubmitted(true);
     setForm(initialForm);
   };
@@ -66,78 +69,85 @@ ${form.message}
     <>
       <Navbar />
 
-      <main className="bg-[#F8F7F2] min-h-screen">
-
+      <main className="min-h-screen bg-[#F8F7F2] text-[#294735]">
         {/* HERO */}
-        <section className="relative bg-[#263F30] overflow-hidden">
-          <div className="absolute -right-20 -top-32 w-96 h-96 rounded-full border border-white/10" />
-          <div className="absolute -left-24 -bottom-40 w-96 h-96 rounded-full border border-white/10" />
+        <section className="relative overflow-hidden bg-[#263F30]">
+          <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10 sm:h-96 sm:w-96" />
+          <div className="absolute -left-24 -bottom-40 h-80 w-80 rounded-full border border-white/10" />
 
-          <div className="relative max-w-[1400px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
+          <div className="relative mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-24">
             <motion.div
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
               className="max-w-3xl"
             >
-              <div className="flex items-center gap-3 mb-5">
-                <span className="w-9 h-px bg-[#D7B77C]" />
-                <span className="text-[#D7B77C] text-xs uppercase tracking-[0.28em]">
-                  Get in Touch
+              <div className="mb-5 flex items-center gap-3">
+                <span className="h-px w-9 bg-[#D7B77C]" />
+                <span className="text-xs uppercase tracking-[0.25em] text-[#D7B77C]">
+                  Get in Touch · संपर्क करें
                 </span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl text-white leading-tight">
+              <h1 className="font-serif text-4xl leading-tight text-white sm:text-6xl lg:text-7xl">
                 We'd love to
                 <span className="block italic text-[#D7B77C]">
                   hear from you.
                 </span>
               </h1>
 
-              <p className="text-white/65 text-sm sm:text-base leading-7 mt-6 max-w-xl">
-                Have a question or planning a visit to Khajuraho?
-                Get in touch with us. We will be happy to help
-                you plan a comfortable stay.
+              <p className="mt-6 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
+                क्या आप Khajuraho की यात्रा की योजना बना रहे हैं?
+                कमरे की बुकिंग या किसी भी जानकारी के लिए हमसे संपर्क करें।
+                <span className="mt-2 block text-white/60">
+                  Planning a visit to Khajuraho? Contact us for room
+                  bookings, travel information or any assistance.
+                </span>
               </p>
             </motion.div>
           </div>
         </section>
 
         {/* CONTACT CONTENT */}
-        <section className="max-w-[1400px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
-          <div className="grid lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-12">
-
+        <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-8 sm:py-20">
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
             {/* LEFT CONTACT INFO */}
             <div>
-              <span className="text-[#A17B43] text-xs uppercase tracking-[0.25em] font-semibold">
-                Contact Information
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A17B43]">
+                Contact Information · संपर्क जानकारी
               </span>
 
-              <h2 className="font-serif text-3xl sm:text-4xl text-[#294735] mt-3">
-                Let's connect.
+              <h2 className="mt-3 font-serif text-3xl text-[#294735] sm:text-4xl">
+                आइए जुड़ते हैं
               </h2>
 
-              <p className="text-gray-500 text-sm leading-7 mt-4 max-w-md">
-                Reach out to us for room enquiries, booking
-                information or any questions about your visit.
+              <p className="mt-3 max-w-md text-sm leading-7 text-gray-500">
+                अपने कमरे की बुकिंग, उपलब्धता या यात्रा से जुड़ी जानकारी
+                के लिए हमसे संपर्क करें।
+                <span className="mt-2 block">
+                  Reach out to us for room enquiries, booking information
+                  or any questions about your visit.
+                </span>
               </p>
 
-              <div className="space-y-4 mt-9">
-
+              <div className="mt-8 space-y-4">
                 {/* LOCATION */}
-                <div className="flex gap-4 p-5 bg-white rounded-2xl border border-[#ECE9E0]">
-                  <div className="w-11 h-11 shrink-0 rounded-xl bg-[#294735]/10 flex items-center justify-center text-[#294735]">
+                <div className="flex gap-4 rounded-2xl border border-[#ECE9E0] bg-white p-5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#294735]/10 text-[#294735]">
                     <MapPin size={21} />
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-[#294735] text-sm">
-                      Our Location
+                    <h3 className="text-sm font-semibold text-[#294735]">
+                      हमारा पता / Our Location
                     </h3>
-                    <p className="text-gray-500 text-sm mt-2 leading-6">
+
+                    <p className="mt-2 text-sm leading-6 text-gray-500">
                       Shree Hari Har Kripa Home Stay,
                       <br />
-                      Bamitha, Madhya Pradesh, India.
+                      NH-339B, Bamitha,
+                      <br />
+                      Madhya Pradesh, India.
                       <br />
                       Near Khajuraho.
                     </p>
@@ -145,19 +155,19 @@ ${form.message}
                 </div>
 
                 {/* PHONE */}
-                <div className="flex gap-4 p-5 bg-white rounded-2xl border border-[#ECE9E0]">
-                  <div className="w-11 h-11 shrink-0 rounded-xl bg-[#294735]/10 flex items-center justify-center text-[#294735]">
+                <div className="flex gap-4 rounded-2xl border border-[#ECE9E0] bg-white p-5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#294735]/10 text-[#294735]">
                     <Phone size={20} />
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-[#294735] text-sm">
-                      Phone Number
+                    <h3 className="text-sm font-semibold text-[#294735]">
+                      फोन नंबर / Phone Number
                     </h3>
 
                     <a
                       href={`tel:+91${phoneNumber}`}
-                      className="text-gray-500 text-sm mt-2 block hover:text-[#A17B43] transition"
+                      className="mt-2 block text-sm text-gray-500 transition hover:text-[#A17B43]"
                     >
                       +91 {phoneNumber}
                     </a>
@@ -165,43 +175,51 @@ ${form.message}
                 </div>
 
                 {/* EMAIL */}
-                <div className="flex gap-4 p-5 bg-white rounded-2xl border border-[#ECE9E0]">
-                  <div className="w-11 h-11 shrink-0 rounded-xl bg-[#294735]/10 flex items-center justify-center text-[#294735]">
+                <div className="flex gap-4 rounded-2xl border border-[#ECE9E0] bg-white p-5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#294735]/10 text-[#294735]">
                     <Mail size={20} />
                   </div>
 
-                  <div>
-                    <h3 className="font-semibold text-[#294735] text-sm">
-                      Email
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-[#294735]">
+                      ईमेल पता / Email Address
                     </h3>
-                    <p className="text-gray-400 text-sm mt-2">
-                      Email address to be added
-                    </p>
+
+                    <a
+                      href={`mailto:${emailAddress}`}
+                      className="mt-2 block break-all text-sm text-gray-500 transition hover:text-[#A17B43]"
+                    >
+                      {emailAddress}
+                    </a>
                   </div>
                 </div>
 
-                {/* TIMING */}
-                <div className="flex gap-4 p-5 bg-white rounded-2xl border border-[#ECE9E0]">
-                  <div className="w-11 h-11 shrink-0 rounded-xl bg-[#294735]/10 flex items-center justify-center text-[#294735]">
+                {/* ENQUIRY SUPPORT */}
+                <div className="flex gap-4 rounded-2xl border border-[#ECE9E0] bg-white p-5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#294735]/10 text-[#294735]">
                     <Clock size={20} />
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-[#294735] text-sm">
-                      Enquiry Support
+                    <h3 className="text-sm font-semibold text-[#294735]">
+                      Enquiry Support · सहायता
                     </h3>
-                    <p className="text-gray-500 text-sm mt-2">
-                      Contact us for booking assistance.
+
+                    <p className="mt-2 text-sm leading-6 text-gray-500">
+                      बुकिंग और अन्य जानकारी के लिए हमसे संपर्क करें।
+                      <span className="mt-1 block">
+                        Contact us for booking assistance and information.
+                      </span>
                     </p>
                   </div>
                 </div>
               </div>
 
               {/* QUICK BUTTONS */}
-              <div className="grid grid-cols-2 gap-3 mt-6">
+              <div className="mt-6 grid grid-cols-2 gap-3">
                 <a
                   href={`tel:+91${phoneNumber}`}
-                  className="flex items-center justify-center gap-2 bg-[#294735] text-white py-3.5 rounded-xl text-xs font-semibold hover:bg-[#1F3426] transition"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#294735] py-3.5 text-xs font-semibold text-white transition hover:bg-[#1F3426]"
                 >
                   <Phone size={16} />
                   Call Now
@@ -211,58 +229,73 @@ ${form.message}
                   href={`https://wa.me/91${phoneNumber}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-center gap-2 bg-[#D7B77C] text-[#263F30] py-3.5 rounded-xl text-xs font-semibold hover:bg-[#C7A66A] transition"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#D7B77C] py-3.5 text-xs font-semibold text-[#263F30] transition hover:bg-[#C7A66A]"
                 >
                   <MessageCircle size={16} />
                   WhatsApp
+                </a>
+
+                <a
+                  href={`mailto:${emailAddress}`}
+                  className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-[#294735]/20 bg-white py-3.5 text-xs font-semibold text-[#294735] transition hover:bg-[#294735] hover:text-white"
+                >
+                  <Mail size={16} />
+                  Email Us
                 </a>
               </div>
             </div>
 
             {/* RIGHT FORM */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#ECE9E0] p-5 sm:p-9 lg:p-10 shadow-sm">
-              <span className="text-[#A17B43] text-xs uppercase tracking-[0.25em] font-semibold">
-                Send an Enquiry
+            <div className="rounded-2xl border border-[#ECE9E0] bg-white p-5 shadow-sm sm:rounded-3xl sm:p-9 lg:p-10">
+              <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A17B43]">
+                Send an Enquiry · पूछताछ भेजें
               </span>
 
-              <h2 className="font-serif text-3xl text-[#294735] mt-3">
-                How can we help?
+              <h2 className="mt-3 font-serif text-3xl text-[#294735]">
+                हम आपकी कैसे मदद कर सकते हैं?
               </h2>
 
-              <p className="text-gray-500 text-sm mt-3 mb-8">
-                Fill in your details and send your enquiry
-                directly through WhatsApp.
+              <p className="mb-8 mt-3 text-sm leading-6 text-gray-500">
+                नीचे दी गई जानकारी भरें और अपनी enquiry WhatsApp पर भेजें।
+                <span className="mt-1 block">
+                  Fill in your details and send your enquiry directly
+                  through WhatsApp.
+                </span>
               </p>
 
               {submitted && (
-                <div className="flex gap-3 p-4 rounded-xl bg-green-50 text-green-800 text-sm mb-6">
+                <div className="mb-6 flex gap-3 rounded-xl bg-green-50 p-4 text-sm text-green-800">
                   <CheckCircle2 size={20} className="shrink-0" />
-                  WhatsApp enquiry opened. Please send the
-                  message to complete your enquiry.
+                  <div>
+                    WhatsApp enquiry opened. कृपया WhatsApp में Send
+                    बटन दबाकर enquiry पूरी करें।
+                  </div>
                 </div>
               )}
 
               <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid sm:grid-cols-2 gap-5">
+                <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#294735] mb-2">
-                      Full Name *
+                    <label className="mb-2 block text-xs font-semibold text-[#294735]">
+                      पूरा नाम / Full Name *
                     </label>
+
                     <input
                       type="text"
                       name="name"
                       value={form.name}
                       onChange={handleChange}
-                      placeholder="Enter your name"
+                      placeholder="अपना नाम लिखें / Enter your name"
                       className={inputClass}
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#294735] mb-2">
-                      Phone Number *
+                    <label className="mb-2 block text-xs font-semibold text-[#294735]">
+                      फोन नंबर / Phone Number *
                     </label>
+
                     <input
                       type="tel"
                       name="phone"
@@ -278,9 +311,10 @@ ${form.message}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#294735] mb-2">
-                    Email Address
+                  <label className="mb-2 block text-xs font-semibold text-[#294735]">
+                    ईमेल / Email Address
                   </label>
+
                   <input
                     type="email"
                     name="email"
@@ -292,9 +326,10 @@ ${form.message}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#294735] mb-2">
-                    Enquiry Subject *
+                  <label className="mb-2 block text-xs font-semibold text-[#294735]">
+                    पूछताछ का विषय / Enquiry Subject *
                   </label>
+
                   <select
                     name="subject"
                     value={form.subject}
@@ -303,20 +338,23 @@ ${form.message}
                   >
                     <option>Booking Enquiry</option>
                     <option>Room Information</option>
+                    <option>Room Availability</option>
                     <option>Location Enquiry</option>
+                    <option>Travel Information</option>
                     <option>Other Question</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#294735] mb-2">
-                    Your Message *
+                  <label className="mb-2 block text-xs font-semibold text-[#294735]">
+                    आपका संदेश / Your Message *
                   </label>
+
                   <textarea
                     name="message"
                     value={form.message}
                     onChange={handleChange}
-                    placeholder="Write your message here..."
+                    placeholder="अपना संदेश लिखें / Write your message here..."
                     rows={5}
                     className={`${inputClass} resize-none`}
                     required
@@ -325,14 +363,18 @@ ${form.message}
 
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-3 bg-[#294735] text-white py-4 rounded-xl text-sm font-semibold hover:bg-[#1F3426] transition"
+                  className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#294735] py-4 text-sm font-semibold text-white transition hover:bg-[#1F3426]"
                 >
-                  Send Enquiry on WhatsApp
+                  WhatsApp पर Enquiry भेजें
                   <Send size={17} />
                 </button>
 
-                <p className="text-center text-[11px] text-gray-400">
-                  Your enquiry will open in WhatsApp for you to send.
+                <p className="text-center text-[11px] leading-5 text-gray-400">
+                  आपकी enquiry WhatsApp में खुलेगी। भेजने के लिए वहाँ
+                  Send बटन दबाएँ।
+                  <span className="block">
+                    Your enquiry will open in WhatsApp for you to send.
+                  </span>
                 </p>
               </form>
             </div>
@@ -340,28 +382,32 @@ ${form.message}
         </section>
 
         {/* LOCATION MAP */}
-        <section className="max-w-[1400px] mx-auto px-4 sm:px-8 pb-16 sm:pb-24">
-          <div className="bg-[#EAE8DF] rounded-2xl sm:rounded-3xl overflow-hidden">
+        <section className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-8 sm:pb-24">
+          <div className="overflow-hidden rounded-2xl bg-[#EAE8DF] sm:rounded-3xl">
             <div className="grid lg:grid-cols-[0.7fr_1.3fr]">
-              <div className="p-7 sm:p-10 lg:p-12 flex flex-col justify-center">
-                <span className="text-[#A17B43] text-xs uppercase tracking-[0.25em] font-semibold">
-                  Find Us
+              <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12">
+                <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#A17B43]">
+                  Find Us · हमसे मिलें
                 </span>
 
-                <h2 className="font-serif text-3xl sm:text-4xl text-[#294735] mt-4">
-                  Visit Our Home Stay
+                <h2 className="mt-4 font-serif text-3xl text-[#294735] sm:text-4xl">
+                  हमारे Home Stay आएँ
                 </h2>
 
-                <p className="text-gray-600 text-sm leading-7 mt-4">
-                  We are located in Bamitha, Madhya Pradesh,
-                  near the beautiful destination of Khajuraho.
+                <p className="mt-4 text-sm leading-7 text-gray-600">
+                  हमारा Home Stay Bamitha, Madhya Pradesh में स्थित है,
+                  जो Khajuraho के खूबसूरत पर्यटन स्थल के पास है।
+                  <span className="mt-2 block">
+                    We are located in Bamitha, Madhya Pradesh, near
+                    the beautiful destination of Khajuraho.
+                  </span>
                 </p>
 
                 <a
                   href="https://www.google.com/maps/search/?api=1&query=Shree+Hari+Har+Kripa+Home+Stay+Bamitha"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 mt-7 bg-[#294735] text-white px-6 py-3.5 rounded-full text-xs font-semibold w-fit hover:bg-[#1F3426] transition"
+                  className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-[#294735] px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-[#1F3426]"
                 >
                   <Navigation size={16} />
                   Get Directions
@@ -369,7 +415,7 @@ ${form.message}
                 </a>
               </div>
 
-              <div className="min-h-[280px] sm:min-h-[380px] bg-[#DAD8CE]">
+              <div className="min-h-[300px] bg-[#DAD8CE] sm:min-h-[380px]">
                 <iframe
                   title="Shree Hari Har Kripa Home Stay location"
                   src="https://maps.google.com/maps?q=Bamitha%2C%20Madhya%20Pradesh&t=&z=13&ie=UTF8&iwloc=&output=embed"
@@ -386,21 +432,22 @@ ${form.message}
         </section>
 
         {/* FINAL CTA */}
-        <section className="max-w-[1400px] mx-auto px-4 sm:px-8 pb-16">
+        <section className="mx-auto max-w-[1400px] px-4 pb-16 sm:px-8">
           <div className="text-center">
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#294735]">
-              Planning your visit?
+            <h2 className="font-serif text-3xl text-[#294735] sm:text-4xl">
+              अपनी यात्रा की योजना बना रहे हैं?
             </h2>
 
-            <p className="text-gray-500 text-sm mt-3">
-              Explore our rooms and send us your booking enquiry.
+            <p className="mt-3 text-sm text-gray-500">
+              Planning your visit? Explore our rooms and send us
+              your booking enquiry.
             </p>
 
             <Link
               to="/rooms"
-              className="inline-flex items-center gap-2 mt-6 text-[#A17B43] text-sm font-semibold hover:text-[#294735] transition"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#A17B43] transition hover:text-[#294735]"
             >
-              Explore Our Rooms
+              कमरे देखें / Explore Our Rooms
               <ArrowRight size={17} />
             </Link>
           </div>

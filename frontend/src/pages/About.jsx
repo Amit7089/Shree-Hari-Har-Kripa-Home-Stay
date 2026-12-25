@@ -1,31 +1,38 @@
-
 import { motion } from "framer-motion";
 import {
   ArrowRight,
   MapPin,
   Heart,
   BedDouble,
-  Utensils,
-  Car,
+  Wifi,
+  Bath,
+  CarFront,
+  Users,
+  ShieldCheck,
+  Leaf,
   Landmark,
   Sparkles,
-  Coffee,
-  Leaf,
+  CheckCircle2,
+  Building2,
+  Home,
+  Clock3,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+
 import Navbar from "../components/common/Navbar";
 import Footer from "../components/common/Footer";
 
-// Optimized and existing images
 import receptionLobby from "../assets/images/premium-reception-lobby-01.png";
 import bedroom1 from "../assets/images/deluxe-bedroom-orange-01-optimized.webp";
 import bedroom2 from "../assets/images/deluxe-bedroom-orange-02.png";
 import staircase from "../assets/images/staircase.webp";
+import spiritualPortrait from "../assets/images/spiritual-inspiration.webp";
 
-// Animation Variants
+/* ================= ANIMATIONS ================= */
+
 const fadeUp = {
-  hidden: { opacity: 0, y: 35 },
+  hidden: { opacity: 0, y: 30 },
   visible: {
     opacity: 1,
     y: 0,
@@ -33,65 +40,108 @@ const fadeUp = {
   },
 };
 
-// ABOUT HIGHLIGHTS
-const highlights = [
+/* ================= ROOM CATEGORIES ================= */
+
+const roomTypes = [
   {
-    icon: BedDouble,
-    title: "Comfortable Rooms",
+    name: "आँगन कक्ष",
+    english: "Aangan Room",
+    category: "Balcony Deluxe",
     description:
-      "Relax in thoughtfully designed rooms with a welcoming atmosphere.",
+      "बालकनी के साथ खुला और आरामदायक वातावरण, जहाँ आप सुकून के खूबसूरत पल बिता सकते हैं।",
+    image: bedroom1,
+    number: "01",
+    feature: "Private Balcony",
   },
   {
-    icon: Utensils,
-    title: "Food & Refreshments",
+    name: "वैभव कक्ष",
+    english: "Vaibhav Room",
+    category: "AC Deluxe",
     description:
-      "Enjoy food and soft drink services during your stay.",
+      "एयर कंडीशनिंग की सुविधा के साथ आरामदायक और सुसज्जित कमरे।",
+    image: bedroom2,
+    number: "02",
+    feature: "Air Conditioned",
   },
   {
-    icon: Car,
-    title: "Transport Services",
+    name: "सद्भाव कक्ष",
+    english: "Sadbhav Room",
+    category: "Standard Non-AC",
     description:
-      "Convenient transport assistance for exploring nearby attractions.",
-  },
-  {
-    icon: Landmark,
-    title: "Temple Tours",
-    description:
-      "Explore the famous temples and cultural attractions of Khajuraho.",
+      "सादगी, स्वच्छता और आराम के साथ शांतिपूर्ण एवं बजट-अनुकूल ठहराव।",
+    image: staircase,
+    number: "03",
+    feature: "Comfortable Stay",
   },
 ];
 
-// FACILITIES
+/* ================= FACILITIES ================= */
+
 const facilities = [
   {
+    icon: Bath,
+    title: "Attached Bathroom",
+    hindi: "हर कमरे के साथ बड़ा 4×7 फीट का अटैच बाथरूम।",
+  },
+  {
+    icon: Wifi,
+    title: "Free Wi-Fi",
+    hindi: "मेहमानों के लिए मुफ्त वाई-फाई सुविधा।",
+  },
+  {
+    icon: Users,
+    title: "Satsang Kaksha",
+    hindi: "साझा लिविंग एरिया एवं सत्संग कक्ष।",
+  },
+  {
+    icon: CarFront,
+    title: "Private Parking",
+    hindi: "वाहनों के लिए सुरक्षित निजी पार्किंग।",
+  },
+];
+
+/* ================= NEARBY PLACES ================= */
+
+const nearbyPlaces = [
+  {
+    name: "Khajuraho Railway Station",
+    hindi: "खजुराहो रेलवे स्टेशन",
+    time: "3–4 Minutes",
+  },
+  {
+    name: "Khajuraho Temples",
+    hindi: "खजुराहो के विश्व प्रसिद्ध मंदिर",
+    time: "10 Minutes",
+  },
+  {
+    name: "Panna National Park",
+    hindi: "पन्ना राष्ट्रीय उद्यान",
+    time: "35 Minutes",
+  },
+];
+
+/* ================= HIGHLIGHTS ================= */
+
+const highlights = [
+  {
     icon: BedDouble,
-    title: "Room Services",
-    description: "A comfortable and relaxing room experience.",
+    value: "09",
+    label: "Spacious Rooms",
   },
   {
-    icon: Car,
-    title: "Transport",
-    description: "Transport assistance for local travel.",
+    icon: Building2,
+    value: "03",
+    label: "Room Categories",
   },
   {
-    icon: Landmark,
-    title: "Local Temple Tour",
-    description: "Explore the beautiful temples of Khajuraho.",
+    icon: ShieldCheck,
+    value: "MP Tourism",
+    label: "Registered Homestay",
   },
   {
-    icon: Utensils,
-    title: "Food & Soft Drinks",
-    description: "Food and refreshment services for guests.",
-  },
-  {
-    icon: Coffee,
-    title: "Travel Assistance",
-    description: "Flight and train ticket booking assistance.",
-  },
-  {
-    icon: Sparkles,
-    title: "Laundry Services",
-    description: "Laundry assistance for a convenient stay.",
+    icon: Heart,
+    value: "Family",
+    label: "Friendly Stay",
   },
 ];
 
@@ -100,379 +150,754 @@ export default function About() {
     <>
       <Navbar />
 
-      <main className="overflow-hidden bg-[#FAF9F5]">
+      <main className="overflow-hidden bg-[#FAF9F5] text-[#263B2D]">
 
-        {/* HERO SECTION */}
-        <section className="relative flex min-h-[480px] items-center overflow-hidden bg-[#20392B] md:min-h-[570px]">
+        {/* =================================================
+            INTRODUCTION - FIRST SECTION
+        ================================================= */}
 
-          <img
-            src={receptionLobby}
-            alt="Shree Hari Har Kripa Home Stay Reception"
-            loading="eager"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover opacity-35"
-          />
+        <section className="relative overflow-hidden bg-[#F2EFE6]">
 
-          <div className="absolute inset-0 bg-gradient-to-r from-[#14291D]/95 via-[#20392B]/75 to-transparent" />
+          {/* Decorative Background */}
+          <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border border-[#D8C9A9]/40" />
 
-          <div className="relative mx-auto w-full max-w-[1440px] px-5 py-24 md:px-10 lg:px-16">
+          <div className="relative mx-auto max-w-[1350px] px-4 py-10 sm:px-7 sm:py-14 lg:px-12 lg:py-20">
 
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              className="max-w-3xl"
-            >
-              <div className="mb-6 flex items-center gap-3">
-                <span className="h-px w-10 bg-[#D4B77F]" />
+            {/* Section Heading */}
+            <div className="mb-8 text-center lg:mb-12">
+              <div className="mb-4 flex items-center justify-center gap-3">
+                <span className="h-px w-8 bg-[#B58A45]" />
 
-                <p className="text-xs font-semibold uppercase tracking-[4px] text-[#D4B77F]">
-                  Discover Our Story
-                </p>
-              </div>
-
-              <h1 className="font-serif text-5xl leading-tight text-white md:text-7xl">
-                A Place to Stay,
-                <br />
-                <span className="italic text-[#D4B77F]">
-                  A Feeling to Remember.
-                </span>
-              </h1>
-
-              <p className="mt-7 max-w-xl text-sm leading-8 text-white/80 md:text-base">
-                Welcome to Shree Hari Har Kripa Home Stay,
-                your welcoming place to relax, explore and
-                experience the beauty of Khajuraho.
-              </p>
-
-              <div className="mt-9 flex flex-wrap gap-4">
-                <Link
-                  to="/booking"
-                  className="inline-flex items-center gap-3 bg-[#D4B77F] px-7 py-4 text-sm font-semibold text-[#20392B] transition hover:bg-white"
-                >
-                  Book Your Stay
-                  <ArrowRight size={18} />
-                </Link>
-
-                <Link
-                  to="/gallery"
-                  className="inline-flex items-center gap-3 border border-white/50 px-7 py-4 text-sm font-semibold text-white transition hover:bg-white hover:text-[#20392B]"
-                >
-                  Explore Gallery
-                </Link>
-              </div>
-            </motion.div>
-          </div>
-
-          <div className="absolute bottom-8 right-8 hidden items-center gap-3 text-white/80 md:flex">
-            <MapPin size={18} className="text-[#D4B77F]" />
-            <span className="text-sm tracking-wide">
-              Bamitha, Khajuraho, Madhya Pradesh
-            </span>
-          </div>
-        </section>
-
-        {/* OUR STORY */}
-        <section className="px-5 py-20 md:py-28">
-          <div className="mx-auto grid max-w-[1300px] items-center gap-14 lg:grid-cols-2 lg:gap-20">
-
-            {/* IMAGES */}
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="relative"
-            >
-              <div className="overflow-hidden rounded-sm">
-                <img
-                  src={bedroom1}
-                  alt="Deluxe room at our homestay"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[420px] w-full object-cover transition duration-700 hover:scale-105 md:h-[530px]"
-                />
-              </div>
-
-              <div className="absolute -bottom-8 -right-3 w-[58%] overflow-hidden border-[8px] border-[#FAF9F5] md:-right-8">
-                <img
-                  src={bedroom2}
-                  alt="Comfortable guest room"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-[170px] w-full object-cover md:h-[220px]"
-                />
-              </div>
-
-              <div className="absolute -left-3 top-8 flex h-20 w-20 items-center justify-center rounded-full bg-[#294735] text-[#D4B77F] md:-left-8 md:h-24 md:w-24">
-                <Leaf size={38} strokeWidth={1.2} />
-              </div>
-            </motion.div>
-
-            {/* CONTENT */}
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-              className="pt-5 lg:pt-0"
-            >
-              <div className="mb-5 flex items-center gap-3">
-                <span className="h-px w-9 bg-[#B58A45]" />
-
-                <p className="text-xs font-semibold uppercase tracking-[3px] text-[#A98149]">
+                <p className="text-[10px] font-bold uppercase tracking-[3px] text-[#A98149] sm:text-xs">
                   About Our Homestay
                 </p>
+
+                <span className="h-px w-8 bg-[#B58A45]" />
               </div>
 
-              <h2 className="font-serif text-4xl leading-tight text-[#294735] md:text-5xl">
-                Welcome to
-                <br />
-                <span className="italic text-[#B58A45]">
-                  Your Home Away From Home.
-                </span>
-              </h2>
+              <h1 className="font-serif text-3xl font-semibold leading-tight text-[#294735] sm:text-4xl md:text-5xl">
+                श्री हरिहर कृपा होमस्टे
+              </h1>
 
-              <p className="mt-7 text-sm leading-8 text-gray-600">
-                Shree Hari Har Kripa Home Stay welcomes you
-                to enjoy a comfortable and peaceful stay
-                near the beautiful destination of Khajuraho.
-              </p>
-
-              <p className="mt-5 text-sm leading-8 text-gray-600">
-                Whether you are visiting for sightseeing,
-                exploring the famous temples or spending
-                quality time with your loved ones, our
-                aim is to make your stay convenient and
-                memorable.
-              </p>
-
-              <p className="mt-5 text-sm leading-8 text-gray-600">
-                From comfortable accommodation to travel
-                assistance and local experiences, we want
-                to help you enjoy every moment of your visit.
-              </p>
-
-              <div className="mt-9 flex items-center gap-4 border-t border-[#E5E0D5] pt-7">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EDEDE4] text-[#294735]">
-                  <Heart size={22} />
-                </div>
-
-                <div>
-                  <h3 className="font-serif text-lg text-[#294735]">
-                    Hospitality with Care
-                  </h3>
-
-                  <p className="mt-1 text-xs text-gray-500">
-                    Making every guest feel welcome.
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* HIGHLIGHTS */}
-        <section className="bg-[#20392B] px-5 py-20 md:py-24">
-          <div className="mx-auto max-w-[1300px]">
-            <div className="mb-14 text-center">
-              <p className="text-xs font-semibold uppercase tracking-[3px] text-[#D4B77F]">
-                Why Stay With Us
-              </p>
-
-              <h2 className="mt-4 font-serif text-4xl text-white md:text-5xl">
-                Experience Comfort & Convenience
-              </h2>
-
-              <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/60">
-                Thoughtful services and a welcoming environment
-                to make your Khajuraho visit more enjoyable.
+              <p className="mt-3 text-xs tracking-wide text-[#A98149] sm:text-sm">
+                Shree Hari Har Kripa Home Stay
               </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {highlights.map((item, index) => {
+            {/* Main Introduction Card */}
+            <div className="grid overflow-hidden rounded-[24px] border border-[#E8E0D1] bg-white shadow-[0_20px_70px_rgba(39,58,43,0.09)] lg:grid-cols-[0.88fr_1.12fr] lg:rounded-[32px]">
+
+              {/* PHOTO - FIRST ON MOBILE */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8 }}
+                className="relative min-h-[350px] overflow-hidden sm:min-h-[480px] lg:min-h-[690px]"
+              >
+                <img
+                  src={spiritualPortrait}
+                  alt="Spiritual and cultural inspiration at Shree Hari Har Kripa Home Stay"
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-[#17281D]/75 via-transparent to-[#17281D]/5" />
+
+                {/* Photo Caption */}
+                <div className="absolute bottom-6 left-5 right-5 sm:bottom-9 sm:left-8">
+
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/20 px-4 py-2.5 backdrop-blur-md">
+                    <Sparkles size={14} className="text-[#E6C68A]" />
+
+                    <span className="text-[9px] font-semibold tracking-[2px] text-white sm:text-xs">
+                      ATITHI DEVO BHAVA
+                    </span>
+                  </div>
+
+                  <h2 className="mt-4 font-serif text-2xl text-white sm:text-3xl">
+                    हमारी संस्कृति,
+                    <br />
+                    हमारा सम्मान।
+                  </h2>
+                </div>
+              </motion.div>
+
+              {/* INTRODUCTION CONTENT */}
+              <motion.div
+                initial={{ opacity: 0, y: 25 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.15 }}
+                className="flex flex-col justify-center p-5 sm:p-8 md:p-10 lg:p-12 xl:p-14"
+              >
+
+                {/* Hindi Introduction */}
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-8 bg-[#B58A45]" />
+
+                  <p className="text-[10px] font-bold uppercase tracking-[2px] text-[#A98149] sm:text-xs">
+                    हमारा परिचय
+                  </p>
+                </div>
+
+                <h2 className="mt-5 font-serif text-2xl font-semibold leading-snug text-[#294735] sm:text-3xl md:text-4xl">
+                  अतिथि देवो भव
+                  <br />
+
+                  <span className="text-[#B58A45]">
+                    यही हमारी पहचान और परंपरा है।
+                  </span>
+                </h2>
+
+                <div className="mt-6 space-y-4 text-[13px] leading-8 text-gray-600 sm:text-sm md:text-[15px]">
+
+                  <p>
+                    मध्य प्रदेश पर्यटन बोर्ड द्वारा पंजीकृत
+                    <strong className="text-[#294735]">
+                      {" "}श्री हरिहर कृपा होमस्टे
+                    </strong>
+                    में आपका हार्दिक स्वागत है। NH-339B,
+                    बमीठा, खजुराहो में स्थित हमारा पारिवारिक
+                    होमस्टे सनातन संस्कृति और भारतीय अतिथि
+                    सत्कार की परंपरा से प्रेरित है।
+                  </p>
+
+                  <p>
+                    हमारे यहाँ कुल
+                    <strong className="text-[#294735]">
+                      {" "}9 विशाल एवं सुसज्जित कमरे
+                    </strong>
+                    उपलब्ध हैं, जिन्हें तीन श्रेणियों में
+                    व्यवस्थित किया गया है — आँगन कक्ष
+                    (Balcony Deluxe), वैभव कक्ष (AC Deluxe)
+                    और सद्भाव कक्ष (Standard Non-AC)।
+                  </p>
+
+                  <p>
+                    सभी कमरों में बड़े 4×7 फीट के अटैच
+                    बाथरूम की सुविधा है। इसके साथ ही
+                    मेहमानों के लिए मुफ्त Wi-Fi, साझा
+                    लिविंग एरिया (सत्संग कक्ष) और सुरक्षित
+                    निजी पार्किंग उपलब्ध है।
+                  </p>
+
+                  <p>
+                    हमारा उद्देश्य केवल एक कमरा उपलब्ध
+                    कराना नहीं, बल्कि ऐसा शांत और पारिवारिक
+                    वातावरण देना है जहाँ आप अपने परिवार के
+                    साथ आराम से समय बिता सकें और खजुराहो
+                    की यात्रा की खूबसूरत यादें लेकर लौटें।
+                  </p>
+
+                </div>
+
+                {/* English Introduction */}
+                <div className="my-7 h-px bg-[#EAE4D8]" />
+
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-8 bg-[#B58A45]" />
+
+                  <p className="text-[10px] font-bold uppercase tracking-[2px] text-[#A98149] sm:text-xs">
+                    English Introduction
+                  </p>
+                </div>
+
+                <h3 className="mt-4 font-serif text-xl font-semibold leading-snug text-[#294735] sm:text-2xl md:text-3xl">
+                  A Peaceful Stay,
+                  <br />
+                  A Warm Welcome.
+                </h3>
+
+                <div className="mt-4 space-y-3 text-[13px] leading-7 text-gray-600 sm:text-sm">
+
+                  <p>
+                    Welcome to Shree Hari Har Kripa Home Stay,
+                    an MP Tourism Board registered family
+                    homestay located on NH-339B in Bamitha,
+                    near Khajuraho, Madhya Pradesh.
+                  </p>
+
+                  <p>
+                    Inspired by Sanatan culture and the Indian
+                    tradition of "Atithi Devo Bhava", we offer
+                    9 spacious and peaceful rooms across three
+                    categories: Aangan (Balcony Deluxe),
+                    Vaibhav (AC Deluxe), and Sadbhav
+                    (Standard Non-AC).
+                  </p>
+
+                  <p>
+                    Every room features a spacious 4×7 ft
+                    attached bathroom. Guests can enjoy free
+                    Wi-Fi, a common living area known as
+                    Satsang Kaksha, and secure private parking.
+                  </p>
+
+                  <p>
+                    Located approximately 3–4 minutes from
+                    Khajuraho Railway Station, 10 minutes from
+                    Khajuraho Temples, and 35 minutes from
+                    Panna National Park, our homestay offers
+                    a clean, comfortable and welcoming
+                    environment for families and travellers.
+                  </p>
+
+                </div>
+
+                {/* Welcome Message */}
+                <div className="mt-7 flex items-start gap-3 rounded-xl bg-[#F5F2E9] p-4 sm:p-5">
+
+                  <Heart
+                    size={21}
+                    className="mt-1 shrink-0 text-[#B58A45]"
+                  />
+
+                  <p className="text-xs font-medium leading-7 text-[#294735] sm:text-sm">
+                    आपका स्वागत केवल एक अतिथि की तरह नहीं,
+                    बल्कि परिवार के सदस्य की तरह है।
+                  </p>
+
+                </div>
+
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* =================================================
+            HIGHLIGHTS
+        ================================================= */}
+
+        <section className="border-y border-[#EAE5DA] bg-white px-4 py-10 sm:px-6 md:py-14">
+
+          <div className="mx-auto grid max-w-[1150px] grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4">
+
+            {highlights.map((item, index) => {
+              const Icon = item.icon;
+
+              return (
+                <motion.div
+                  key={item.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="text-center"
+                >
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F4F0E7] text-[#A98149] sm:h-14 sm:w-14">
+                    <Icon size={24} strokeWidth={1.5} />
+                  </div>
+
+                  <h3 className="mt-3 font-serif text-lg font-semibold text-[#294735] sm:text-2xl">
+                    {item.value}
+                  </h3>
+
+                  <p className="mt-1 text-[10px] text-gray-500 sm:text-xs">
+                    {item.label}
+                  </p>
+                </motion.div>
+              );
+            })}
+
+          </div>
+        </section>
+
+        {/* =================================================
+            ROOM CATEGORIES
+        ================================================= */}
+
+        <section className="px-4 py-16 sm:px-7 sm:py-20 md:py-24">
+
+          <div className="mx-auto max-w-[1250px]">
+
+            <div className="mx-auto max-w-2xl text-center">
+
+              <p className="text-[10px] font-bold uppercase tracking-[3px] text-[#A98149] sm:text-xs">
+                Our Accommodation
+              </p>
+
+              <h2 className="mt-4 font-serif text-3xl text-[#294735] sm:text-4xl md:text-5xl">
+                Choose Your
+                <br />
+
+                <span className="italic text-[#B58A45]">
+                  Perfect Room.
+                </span>
+              </h2>
+
+              <p className="mt-5 text-xs leading-7 text-gray-500 sm:text-sm sm:leading-8">
+                आपके आराम और सुविधा को ध्यान में रखते हुए
+                हमारे यहाँ तीन प्रकार के कमरे उपलब्ध हैं।
+                अपनी पसंद के अनुसार कमरा चुनें।
+              </p>
+
+            </div>
+
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+
+              {roomTypes.map((room, index) => (
+                <motion.div
+                  key={room.name}
+                  initial={{ opacity: 0, y: 25 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.12 }}
+                  className="group overflow-hidden rounded-2xl border border-[#E9E4D9] bg-white transition duration-500 hover:-translate-y-1 hover:shadow-xl"
+                >
+
+                  <div className="relative h-[215px] overflow-hidden sm:h-[245px]">
+
+                    <img
+                      src={room.image}
+                      alt={room.english}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                    />
+
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+
+                    <div className="absolute left-4 top-4 rounded-full bg-[#20392B] px-4 py-2 text-[9px] font-semibold uppercase tracking-wider text-white sm:text-[10px]">
+                      {room.category}
+                    </div>
+
+                    <div className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[#D4B77F] font-serif text-[#20392B]">
+                      {room.number}
+                    </div>
+
+                  </div>
+
+                  <div className="p-5 sm:p-6">
+
+                    <p className="text-[10px] font-semibold uppercase tracking-[2px] text-[#B58A45]">
+                      {room.english}
+                    </p>
+
+                    <h3 className="mt-2 font-serif text-2xl text-[#294735]">
+                      {room.name}
+                    </h3>
+
+                    <p className="mt-3 min-h-[70px] text-xs leading-7 text-gray-500 sm:text-sm">
+                      {room.description}
+                    </p>
+
+                    <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[#71816F]">
+                      <CheckCircle2
+                        size={15}
+                        className="text-[#B58A45]"
+                      />
+
+                      {room.feature}
+                    </div>
+
+                    <Link
+                      to="/rooms"
+                      className="mt-5 inline-flex w-full items-center justify-between border-t border-[#EAE5DA] pt-5 text-sm font-semibold text-[#294735] transition hover:text-[#B58A45]"
+                    >
+                      Explore Rooms
+
+                      <ArrowRight size={17} />
+                    </Link>
+
+                  </div>
+
+                </motion.div>
+              ))}
+
+            </div>
+
+            <div className="mt-9 text-center">
+
+              <Link
+                to="/rooms"
+                className="inline-flex items-center gap-3 rounded-full bg-[#294735] px-7 py-4 text-xs font-semibold text-white transition hover:bg-[#B58A45] sm:text-sm"
+              >
+                View All 9 Rooms
+
+                <ArrowRight size={17} />
+              </Link>
+
+            </div>
+
+          </div>
+        </section>
+
+        {/* =================================================
+            FACILITIES
+        ================================================= */}
+
+        <section className="relative overflow-hidden bg-[#20392B] px-4 py-16 sm:px-7 md:py-24">
+
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full border border-white/10" />
+
+          <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full border border-white/10" />
+
+          <div className="relative mx-auto max-w-[1150px]">
+
+            <div className="mx-auto max-w-2xl text-center">
+
+              <p className="text-[10px] font-bold uppercase tracking-[3px] text-[#D4B77F] sm:text-xs">
+                Room Facilities
+              </p>
+
+              <h2 className="mt-4 font-serif text-3xl text-white sm:text-4xl md:text-5xl">
+                Comfort In
+                <br />
+
+                <span className="italic text-[#D4B77F]">
+                  Every Detail.
+                </span>
+              </h2>
+
+              <p className="mt-5 text-xs leading-7 text-white/65 sm:text-sm sm:leading-8">
+                आपके आरामदायक ठहराव के लिए आवश्यक
+                सुविधाएँ और एक शांत पारिवारिक वातावरण।
+              </p>
+
+            </div>
+
+            <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+
+              {facilities.map((item, index) => {
                 const Icon = item.icon;
 
                 return (
                   <motion.div
                     key={item.title}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="border border-white/10 bg-white/[0.04] p-7 transition duration-300 hover:-translate-y-2 hover:bg-white/[0.08]"
-                  >
-                    <Icon
-                      size={32}
-                      strokeWidth={1.3}
-                      className="text-[#D4B77F]"
-                    />
-
-                    <h3 className="mt-7 font-serif text-xl text-white">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-4 text-sm leading-7 text-white/60">
-                      {item.description}
-                    </p>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* FACILITIES */}
-        <section className="px-5 py-20 md:py-28">
-          <div className="mx-auto max-w-[1300px]">
-            <div className="mb-12 text-center">
-              <div className="mb-4 flex items-center justify-center gap-3">
-                <span className="h-px w-8 bg-[#B58A45]" />
-
-                <p className="text-xs font-semibold uppercase tracking-[3px] text-[#A98149]">
-                  Our Services
-                </p>
-
-                <span className="h-px w-8 bg-[#B58A45]" />
-              </div>
-
-              <h2 className="font-serif text-4xl text-[#294735] md:text-5xl">
-                Everything You Need
-                <br />
-                <span className="italic text-[#B58A45]">
-                  For a Pleasant Stay.
-                </span>
-              </h2>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {facilities.map((facility, index) => {
-                const Icon = facility.icon;
-
-                return (
-                  <motion.div
-                    key={facility.title}
                     initial={{ opacity: 0, y: 25 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: index * 0.08 }}
-                    className="group flex gap-5 border border-[#EAE6DC] bg-white p-7 transition hover:border-[#B58A45] hover:shadow-lg"
+                    transition={{ delay: index * 0.1 }}
+                    className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 text-center transition duration-300 hover:bg-white/[0.1] sm:p-6"
                   >
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#F2F0E8] text-[#294735] transition group-hover:bg-[#294735] group-hover:text-[#D4B77F]">
-                      <Icon size={25} strokeWidth={1.5} />
+
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#D4B77F]/10 text-[#D4B77F] sm:h-14 sm:w-14">
+                      <Icon size={24} strokeWidth={1.5} />
                     </div>
 
-                    <div>
-                      <h3 className="font-serif text-xl text-[#294735]">
-                        {facility.title}
-                      </h3>
+                    <h3 className="mt-4 font-serif text-base text-white sm:text-xl">
+                      {item.title}
+                    </h3>
 
-                      <p className="mt-3 text-sm leading-7 text-gray-500">
-                        {facility.description}
-                      </p>
-                    </div>
+                    <p className="mt-3 text-[10px] leading-6 text-white/60 sm:text-xs sm:leading-7">
+                      {item.hindi}
+                    </p>
+
                   </motion.div>
                 );
               })}
+
             </div>
+
           </div>
         </section>
 
-        {/* LOCATION */}
-        <section className="bg-[#F0EEE5] px-5 py-20 md:py-24">
-          <div className="mx-auto grid max-w-[1300px] items-center gap-12 lg:grid-cols-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[3px] text-[#A98149]">
-                Our Location
+        {/* =================================================
+            LOCATION
+        ================================================= */}
+
+        <section className="px-4 py-16 sm:px-7 md:py-24">
+
+          <div className="mx-auto grid max-w-[1150px] items-center gap-10 lg:grid-cols-2 lg:gap-16">
+
+            <motion.div
+              initial={{ opacity: 0, x: -25 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            >
+
+              <p className="text-[10px] font-bold uppercase tracking-[3px] text-[#A98149] sm:text-xs">
+                Convenient Location
               </p>
 
-              <h2 className="mt-5 font-serif text-4xl leading-tight text-[#294735] md:text-5xl">
-                Discover the Beauty
+              <h2 className="mt-4 font-serif text-3xl leading-tight text-[#294735] sm:text-4xl md:text-5xl">
+                Stay Close To
+
                 <br />
-                of <span className="italic text-[#B58A45]">Khajuraho.</span>
+
+                <span className="italic text-[#B58A45]">
+                  Khajuraho's Heritage.
+                </span>
               </h2>
 
-              <p className="mt-6 text-sm leading-8 text-gray-600">
-                Located in Bamitha, our homestay provides
-                a welcoming base for guests visiting
-                Khajuraho and exploring its famous temples,
-                heritage and local attractions.
+              <p className="mt-6 text-xs leading-8 text-gray-500 sm:text-sm">
+                NH-339B, बमीठा में स्थित हमारा होमस्टे
+                खजुराहो की यात्रा करने वाले परिवारों और
+                पर्यटकों के लिए सुविधाजनक स्थान पर है।
+                खजुराहो रेलवे स्टेशन लगभग 3–4 मिनट और
+                विश्व प्रसिद्ध खजुराहो मंदिर लगभग
+                10 मिनट की दूरी पर हैं।
               </p>
 
-              <div className="mt-7 flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#294735] text-[#D4B77F]">
-                  <MapPin size={22} />
-                </div>
+              <div className="mt-8 space-y-4">
 
-                <div>
-                  <h3 className="font-semibold text-[#294735]">
-                    Shree Hari Har Kripa Home Stay
-                  </h3>
+                {nearbyPlaces.map((place) => (
+                  <div
+                    key={place.name}
+                    className="flex items-center justify-between gap-3 border-b border-[#EAE5DA] pb-4"
+                  >
 
-                  <p className="mt-1 text-sm text-gray-500">
-                    Bamitha, Madhya Pradesh, India
-                  </p>
-                </div>
+                    <div className="flex min-w-0 items-center gap-3">
+
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F0EEE5] text-[#A98149]">
+                        <Landmark size={18} />
+                      </div>
+
+                      <div className="min-w-0">
+
+                        <p className="text-xs font-semibold text-[#294735] sm:text-sm">
+                          {place.name}
+                        </p>
+
+                        <p className="mt-1 text-[10px] text-gray-400">
+                          {place.hindi}
+                        </p>
+
+                      </div>
+                    </div>
+
+                    <span className="shrink-0 rounded-full bg-[#F0EEE5] px-3 py-2 text-[9px] font-bold text-[#A98149] sm:text-xs">
+                      {place.time}
+                    </span>
+
+                  </div>
+                ))}
+
               </div>
 
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Bamitha+Khajuraho+Madhya+Pradesh"
+                href="https://www.google.com/maps/search/?api=1&query=Shree+Hari+Har+Kripa+Home+Stay+Bamitha+Khajuraho"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-8 inline-flex items-center gap-3 bg-[#294735] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#1D3527]"
+                className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#294735] px-7 py-4 text-xs font-semibold text-white transition hover:bg-[#B58A45] sm:text-sm"
               >
-                Explore Location
-                <ArrowRight size={18} />
-              </a>
-            </div>
+                Get Directions
 
-            <div className="relative overflow-hidden">
+                <ArrowRight size={17} />
+              </a>
+
+            </motion.div>
+
+            {/* LOCATION IMAGE */}
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+              className="relative overflow-hidden rounded-[24px] sm:rounded-[30px]"
+            >
+
               <img
-                src={staircase}
-                alt="Homestay interior"
+                src={receptionLobby}
+                alt="Shree Hari Har Kripa Home Stay interior"
                 loading="lazy"
-                decoding="async"
-                className="h-[350px] w-full object-cover md:h-[450px]"
+                className="h-[300px] w-full object-cover sm:h-[400px] md:h-[470px]"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#20392B]/40 to-transparent" />
-            </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#20392B]/80 via-transparent to-transparent" />
+
+              <div className="absolute bottom-6 left-5 right-5 text-white sm:bottom-9 sm:left-8">
+
+                <p className="text-[10px] font-semibold uppercase tracking-[3px] text-[#D4B77F]">
+                  Our Location
+                </p>
+
+                <h3 className="mt-2 font-serif text-2xl sm:text-3xl">
+                  Bamitha, Khajuraho
+                </h3>
+
+                <p className="mt-2 flex items-center gap-2 text-xs text-white/80 sm:text-sm">
+                  <MapPin size={16} />
+
+                  Madhya Pradesh, India
+                </p>
+
+              </div>
+
+            </motion.div>
+
           </div>
         </section>
 
-        {/* BOOKING CTA */}
-        <section className="bg-[#294735] px-5 py-20 text-center md:py-24">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            variants={fadeUp}
-          >
-            <p className="text-xs font-semibold uppercase tracking-[3px] text-[#D4B77F]">
-              Your Stay Awaits
+        {/* =================================================
+            CULTURE SECTION
+        ================================================= */}
+
+        <section className="bg-[#F0EEE5] px-4 py-16 sm:px-7 md:py-24">
+
+          <div className="mx-auto max-w-[1150px]">
+
+            <div className="mx-auto max-w-2xl text-center">
+
+              <p className="text-[10px] font-bold uppercase tracking-[3px] text-[#A98149] sm:text-xs">
+                Our Values
+              </p>
+
+              <h2 className="mt-4 font-serif text-3xl text-[#294735] sm:text-4xl md:text-5xl">
+                Rooted in Tradition,
+
+                <br />
+
+                <span className="italic text-[#B58A45]">
+                  Welcoming Every Guest.
+                </span>
+              </h2>
+
+              <p className="mt-5 text-xs leading-7 text-gray-500 sm:text-sm sm:leading-8">
+                भारतीय संस्कृति, सनातन परंपरा और अतिथि
+                सत्कार की भावना हमारी पहचान है।
+              </p>
+
+            </div>
+
+            <div className="mt-10 grid overflow-hidden rounded-[24px] bg-white shadow-[0_15px_50px_rgba(40,55,35,0.07)] lg:grid-cols-2 lg:rounded-[30px]">
+
+              <div className="relative min-h-[350px] overflow-hidden sm:min-h-[470px]">
+
+                <img
+                  src={spiritualPortrait}
+                  alt="Cultural inspiration"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-[#18291E]/65 via-transparent to-transparent" />
+
+                <div className="absolute bottom-6 left-6">
+                  <span className="rounded-full border border-white/40 bg-black/20 px-4 py-3 text-[10px] font-semibold tracking-[2px] text-white backdrop-blur-md">
+                    ATITHI DEVO BHAVA
+                  </span>
+                </div>
+
+              </div>
+
+              <div className="flex flex-col justify-center p-6 sm:p-9 md:p-12">
+
+                <div className="flex items-center gap-3">
+
+                  <span className="h-px w-8 bg-[#B58A45]" />
+
+                  <p className="text-[10px] font-bold uppercase tracking-[2px] text-[#A98149]">
+                    हमारी संस्कृति
+                  </p>
+
+                </div>
+
+                <h3 className="mt-5 font-serif text-3xl leading-snug text-[#294735] sm:text-4xl">
+                  परंपरा में विश्वास,
+                  <br />
+                  अतिथि में भगवान।
+                </h3>
+
+                <div className="mt-6 space-y-4 text-xs leading-8 text-gray-600 sm:text-sm">
+
+                  <p>
+                    भारतीय संस्कृति में अतिथि को भगवान
+                    का स्वरूप माना गया है। इसी भावना और
+                    सनातन परंपराओं से प्रेरित होकर श्री
+                    हरिहर कृपा होमस्टे अपने प्रत्येक
+                    अतिथि का स्वागत सम्मान, स्नेह और
+                    अपनेपन के साथ करता है।
+                  </p>
+
+                  <p>
+                    हमारा विश्वास है कि एक अच्छा ठहराव
+                    केवल आरामदायक कमरे तक सीमित नहीं
+                    होता, बल्कि उसमें शांति, स्वच्छता,
+                    पारिवारिक वातावरण और यादगार अनुभव
+                    भी शामिल होते हैं।
+                  </p>
+
+                  <p>
+                    हम चाहते हैं कि यहाँ आने वाला प्रत्येक
+                    परिवार अपने घर जैसा अपनापन महसूस करे
+                    और खजुराहो की यात्रा से खूबसूरत यादें
+                    लेकर लौटे।
+                  </p>
+
+                </div>
+
+                <div className="mt-7 flex items-start gap-3 rounded-xl bg-[#F5F2E9] p-4">
+
+                  <Heart
+                    size={21}
+                    className="mt-1 shrink-0 text-[#B58A45]"
+                  />
+
+                  <p className="text-xs font-medium leading-7 text-[#294735]">
+                    आपका स्वागत केवल एक अतिथि की तरह नहीं,
+                    बल्कि परिवार के सदस्य की तरह है।
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </section>
+
+        {/* =================================================
+            FINAL CTA
+        ================================================= */}
+
+        <section className="relative overflow-hidden bg-[#20392B] px-4 py-16 sm:px-7 md:py-24">
+
+          <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full border border-white/10" />
+
+          <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full border border-white/10" />
+
+          <div className="relative mx-auto max-w-4xl text-center">
+
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-[#D4B77F] sm:h-16 sm:w-16">
+              <Heart size={27} />
+            </div>
+
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-[3px] text-[#D4B77F] sm:text-xs">
+              Atithi Devo Bhava
             </p>
 
-            <h2 className="mx-auto mt-5 max-w-3xl font-serif text-4xl leading-tight text-white md:text-6xl">
-              Make Your Khajuraho Visit
+            <h2 className="mt-4 font-serif text-3xl leading-tight text-white sm:text-4xl md:text-6xl">
+              Come As A Guest,
+
+              <br />
+
               <span className="italic text-[#D4B77F]">
-                {" "}Memorable.
+                Leave As Family.
               </span>
             </h2>
 
-            <p className="mx-auto mt-6 max-w-xl text-sm leading-8 text-white/70">
-              We look forward to welcoming you.
-              Get in touch with us to plan your stay.
+            <p className="mx-auto mt-6 max-w-xl text-xs leading-8 text-white/65 sm:text-sm">
+              खजुराहो की यात्रा को यादगार बनाने के लिए
+              श्री हरिहर कृपा होमस्टे में आपका स्वागत है।
+              आइए, हमारे साथ आराम और अपनेपन के कुछ
+              खूबसूरत पल बिताइए।
             </p>
 
-            <Link
-              to="/booking"
-              className="mt-9 inline-flex items-center gap-3 bg-[#D4B77F] px-9 py-4 text-sm font-semibold text-[#20392B] transition hover:bg-white"
-            >
-              Book Your Stay
-              <ArrowRight size={18} />
-            </Link>
-          </motion.div>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+
+              <Link
+                to="/rooms"
+                className="inline-flex items-center justify-center gap-3 rounded-full bg-[#D4B77F] px-8 py-4 text-sm font-semibold text-[#20392B] transition hover:bg-white"
+              >
+                Explore Rooms
+
+                <ArrowRight size={17} />
+              </Link>
+
+              <Link
+                to="/booking"
+                className="inline-flex items-center justify-center gap-3 rounded-full border border-white/50 px-8 py-4 text-sm font-semibold text-white transition hover:bg-white hover:text-[#20392B]"
+              >
+                Book Your Stay
+              </Link>
+
+            </div>
+
+          </div>
         </section>
 
       </main>

@@ -15,6 +15,9 @@ import {
   CreditCard,
   ShieldCheck,
   ChevronRight,
+  Wifi,
+  Car,
+  Clock,
 } from "lucide-react";
 
 import Navbar from "../components/common/Navbar";
@@ -24,88 +27,171 @@ const faqData = [
   {
     category: "Booking",
     icon: CalendarCheck,
-    question: "How can I book a room at the home stay?",
-    answer:
-      "You can visit our Rooms page, select your preferred room and submit a booking enquiry. You can also contact us directly by phone or WhatsApp.",
+    questionHi: "हम अपने कमरे की बुकिंग कैसे कर सकते हैं?",
+    questionEn: "How can I book a room at the home stay?",
+    answerHi:
+      "आप हमारे Rooms पेज पर जाकर अपनी पसंद का कमरा चुन सकते हैं और Booking Enquiry भेज सकते हैं। आप फोन या WhatsApp के माध्यम से भी सीधे संपर्क कर सकते हैं।",
+    answerEn:
+      "Visit our Rooms page, select your preferred room and submit a booking enquiry. You can also contact us directly by phone or WhatsApp.",
   },
   {
     category: "Booking",
     icon: CalendarCheck,
-    question: "How will I know if my booking is confirmed?",
-    answer:
-      "Submitting an enquiry does not automatically confirm a reservation. Please contact the property directly to confirm room availability and booking status.",
+    questionHi: "बुकिंग कन्फर्म कैसे होगी?",
+    questionEn: "How will I know if my booking is confirmed?",
+    answerHi:
+      "Website पर enquiry भेजने के बाद हमारी टीम आपसे संपर्क करेगी। केवल enquiry भेजने से booking confirm नहीं होती। कृपया कमरे की उपलब्धता और booking confirmation सीधे property से प्राप्त करें।",
+    answerEn:
+      "After submitting an enquiry, our team will contact you. An enquiry alone does not confirm a reservation. Please confirm room availability and booking status directly with the property.",
   },
   {
     category: "Booking",
     icon: CalendarCheck,
-    question: "Can I enquire about room availability before visiting?",
-    answer:
-      "Yes. Contact us by phone or WhatsApp with your planned check-in and check-out dates to enquire about availability.",
+    questionHi: "क्या आने से पहले कमरे की उपलब्धता पूछ सकते हैं?",
+    questionEn: "Can I check room availability before visiting?",
+    answerHi:
+      "जी हाँ! आप अपनी Check-in और Check-out तारीख बताकर फोन या WhatsApp पर कमरे की उपलब्धता पूछ सकते हैं।",
+    answerEn:
+      "Yes! Contact us by phone or WhatsApp with your planned check-in and check-out dates to enquire about room availability.",
+  },
+  {
+    category: "Booking",
+    icon: Clock,
+    questionHi: "क्या एक दिन या उससे अधिक समय के लिए कमरा बुक कर सकते हैं?",
+    questionEn: "Can I book a room for one or more nights?",
+    answerHi:
+      "जी हाँ, आप अपनी यात्रा की अवधि के अनुसार booking enquiry भेज सकते हैं। अंतिम उपलब्धता और किराये की पुष्टि property से कर लें।",
+    answerEn:
+      "Yes, you can send a booking enquiry according to your travel duration. Please confirm availability and the final rate with the property.",
   },
   {
     category: "Rooms",
     icon: BedDouble,
-    question: "What types of rooms are available?",
-    answer:
-      "Our website currently displays Standard Room, Deluxe Room and Family Room options. Please contact the property to verify the actual room types and availability.",
+    questionHi: "Home Stay में कितने कमरे उपलब्ध हैं?",
+    questionEn: "How many rooms are available?",
+    answerHi:
+      "हमारे Home Stay में कुल 9 कमरे हैं, जिन्हें तीन categories में रखा गया है: Aangan (Balcony Deluxe), Vaibhav (AC Deluxe) और Sadbhav (Standard Non-AC)।",
+    answerEn:
+      "Our home stay has 9 rooms across three categories: Aangan (Balcony Deluxe), Vaibhav (AC Deluxe) and Sadbhav (Standard Non-AC).",
   },
   {
     category: "Rooms",
     icon: BedDouble,
-    question: "How can I know the room facilities and prices?",
-    answer:
-      "Visit our Rooms page to explore the room information and displayed prices. Please confirm the final rate and facilities directly with the property before booking.",
+    questionHi: "Aangan, Vaibhav और Sadbhav कमरे में क्या अंतर है?",
+    questionEn: "What is the difference between Aangan, Vaibhav and Sadbhav rooms?",
+    answerHi:
+      "Aangan Balcony Deluxe category है, Vaibhav AC Deluxe category है और Sadbhav Standard Non-AC category है। आप Rooms पेज पर इनकी जानकारी देख सकते हैं।",
+    answerEn:
+      "Aangan is our Balcony Deluxe category, Vaibhav is our AC Deluxe category, and Sadbhav is our Standard Non-AC category. Visit the Rooms page for more details.",
   },
   {
     category: "Rooms",
     icon: BedDouble,
-    question: "Can I book a room for my family?",
-    answer:
-      "You can enquire about the Family Room through our booking page. Please confirm its capacity and availability with the property.",
+    questionHi: "क्या सभी कमरों में Attached Bathroom है?",
+    questionEn: "Do the rooms have attached bathrooms?",
+    answerHi:
+      "जी हाँ, हमारे कमरों में बड़े Attached Bathrooms उपलब्ध हैं, जिनका आकार लगभग 4 × 7 फीट है।",
+    answerEn:
+      "Yes, our rooms feature spacious attached bathrooms measuring approximately 4 × 7 feet.",
+  },
+  {
+    category: "Rooms",
+    icon: Wifi,
+    questionHi: "क्या Home Stay में Free Wi-Fi उपलब्ध है?",
+    questionEn: "Is free Wi-Fi available at the home stay?",
+    answerHi:
+      "जी हाँ, मेहमानों के लिए Free Wi-Fi की सुविधा उपलब्ध है।",
+    answerEn:
+      "Yes, free Wi-Fi is available for our guests.",
+  },
+  {
+    category: "Rooms",
+    icon: Car,
+    questionHi: "क्या गाड़ी पार्क करने की सुविधा है?",
+    questionEn: "Is private parking available?",
+    answerHi:
+      "जी हाँ, मेहमानों के वाहनों के लिए सुरक्षित Private Parking की सुविधा उपलब्ध है।",
+    answerEn:
+      "Yes, secure private parking is available for guests.",
   },
   {
     category: "Location",
     icon: MapPin,
-    question: "Where is Shree Hari Har Kripa Home Stay located?",
-    answer:
-      "Shree Hari Har Kripa Home Stay is located in Bamitha, Madhya Pradesh, near Khajuraho.",
+    questionHi: "Shree Hari Har Kripa Home Stay कहाँ स्थित है?",
+    questionEn: "Where is Shree Hari Har Kripa Home Stay located?",
+    answerHi:
+      "हमारा Home Stay Bamitha, Madhya Pradesh में NH-339B पर स्थित है, जो Khajuraho के पास है।",
+    answerEn:
+      "Shree Hari Har Kripa Home Stay is located on NH-339B in Bamitha, Madhya Pradesh, near Khajuraho.",
   },
   {
     category: "Location",
     icon: MapPin,
-    question: "How can I find directions to the property?",
-    answer:
-      "Open the Contact page and use the Get Directions link to view the location on Google Maps. Please verify the exact destination before starting your journey.",
+    questionHi: "Khajuraho Railway Station कितनी दूर है?",
+    questionEn: "How far is Khajuraho Railway Station?",
+    answerHi:
+      "Khajuraho Railway Station हमारे Home Stay से लगभग 3–4 मिनट की दूरी पर है।",
+    answerEn:
+      "Khajuraho Railway Station is approximately 3–4 minutes away from our home stay.",
+  },
+  {
+    category: "Location",
+    icon: MapPin,
+    questionHi: "Khajuraho Temples कितनी दूर हैं?",
+    questionEn: "How far are the Khajuraho Temples?",
+    answerHi:
+      "प्रसिद्ध Khajuraho Temples हमारे Home Stay से लगभग 10 मिनट की दूरी पर हैं।",
+    answerEn:
+      "The famous Khajuraho Temples are approximately 10 minutes away from our home stay.",
+  },
+  {
+    category: "Location",
+    icon: MapPin,
+    questionHi: "Panna National Park कितनी दूर है?",
+    questionEn: "How far is Panna National Park?",
+    answerHi:
+      "Panna National Park हमारे Home Stay से लगभग 35 मिनट की दूरी पर है।",
+    answerEn:
+      "Panna National Park is approximately 35 minutes away from our home stay.",
   },
   {
     category: "Policies",
-    icon: ShieldCheck,
-    question: "What are the check-in and check-out timings?",
-    answer:
+    icon: Clock,
+    questionHi: "Check-in और Check-out का समय क्या है?",
+    questionEn: "What are the check-in and check-out timings?",
+    answerHi:
+      "Check-in और Check-out के सही समय की जानकारी के लिए कृपया booking से पहले property से संपर्क करें।",
+    answerEn:
       "Please contact the property directly to confirm check-in and check-out timings before your arrival.",
   },
   {
     category: "Policies",
     icon: CreditCard,
-    question: "What payment methods are accepted?",
-    answer:
-      "Please contact the property directly to confirm the available payment methods and any advance payment requirements.",
+    questionHi: "कौन-कौन से Payment Methods स्वीकार किए जाते हैं?",
+    questionEn: "What payment methods are accepted?",
+    answerHi:
+      "उपलब्ध Payment Methods और Advance Payment की जानकारी के लिए कृपया सीधे Home Stay से संपर्क करें।",
+    answerEn:
+      "Please contact the property directly to confirm accepted payment methods and any advance payment requirements.",
   },
   {
     category: "Policies",
     icon: ShieldCheck,
-    question: "What is the cancellation policy?",
-    answer:
-      "Cancellation and refund conditions should be confirmed directly with the property before making a reservation.",
+    questionHi: "क्या Booking Cancel करने पर Refund मिलेगा?",
+    questionEn: "Can I get a refund if I cancel my booking?",
+    answerHi:
+      "Cancellation और Refund Policy की जानकारी booking करने से पहले property से जरूर प्राप्त करें।",
+    answerEn:
+      "Please confirm the cancellation and refund policy directly with the property before making a reservation.",
   },
 ];
 
 const categories = [
-  "All Questions",
-  "Booking",
-  "Rooms",
-  "Location",
-  "Policies",
+  { value: "All Questions", hi: "सभी सवाल", en: "All Questions" },
+  { value: "Booking", hi: "बुकिंग", en: "Booking" },
+  { value: "Rooms", hi: "कमरे", en: "Rooms" },
+  { value: "Location", hi: "लोकेशन", en: "Location" },
+  { value: "Policies", hi: "नियम एवं सुविधाएँ", en: "Policies" },
 ];
 
 export default function FAQ() {
@@ -114,15 +200,27 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
 
   const filteredFAQs = useMemo(() => {
+    const searchText = search.trim().toLowerCase();
+
     return faqData.filter((item) => {
       const matchesCategory =
         activeCategory === "All Questions" ||
         item.category === activeCategory;
 
-      const searchText =
-        `${item.question} ${item.answer} ${item.category}`.toLowerCase();
+      const searchableContent = [
+        item.questionHi,
+        item.questionEn,
+        item.answerHi,
+        item.answerEn,
+        item.category,
+      ]
+        .join(" ")
+        .toLowerCase();
 
-      return matchesCategory && searchText.includes(search.toLowerCase());
+      return (
+        matchesCategory &&
+        (!searchText || searchableContent.includes(searchText))
+      );
     });
   }, [activeCategory, search]);
 
@@ -131,52 +229,75 @@ export default function FAQ() {
     setOpenIndex(0);
   };
 
+  const clearFilters = () => {
+    setSearch("");
+    setActiveCategory("All Questions");
+    setOpenIndex(0);
+  };
+
   return (
     <>
       <Navbar />
 
       <main className="min-h-screen bg-[#F8F7F2] text-[#294735]">
-
         {/* HERO */}
         <section className="relative overflow-hidden bg-[#263F30]">
-          <div className="absolute -right-24 -top-32 w-96 h-96 rounded-full border border-white/10" />
-          <div className="absolute -left-20 -bottom-40 w-80 h-80 rounded-full border border-white/10" />
+          <div className="absolute -right-24 -top-32 h-80 w-80 rounded-full border border-white/10 sm:h-96 sm:w-96" />
+          <div className="absolute -left-20 -bottom-40 h-72 w-72 rounded-full border border-white/10 sm:h-80 sm:w-80" />
 
-          <div className="relative max-w-[1250px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
+          <div className="relative mx-auto max-w-[1250px] px-5 py-16 sm:px-8 sm:py-24">
             <motion.div
               initial={{ opacity: 0, y: 25 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6 }}
-              className="max-w-3xl mx-auto text-center"
+              className="mx-auto max-w-3xl text-center"
             >
-              <div className="flex items-center justify-center gap-3 mb-5">
-                <span className="w-8 h-px bg-[#D7B77C]" />
-                <span className="text-[#D7B77C] text-[10px] sm:text-xs uppercase tracking-[0.3em]">
-                  Help & Information
+              <div className="mb-5 flex items-center justify-center gap-3">
+                <span className="h-px w-8 bg-[#D7B77C]" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#D7B77C] sm:text-xs">
+                  Help & Information · सहायता एवं जानकारी
                 </span>
-                <span className="w-8 h-px bg-[#D7B77C]" />
+                <span className="h-px w-8 bg-[#D7B77C]" />
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl text-white leading-tight">
+              <h1 className="font-serif text-4xl leading-tight text-white sm:text-6xl lg:text-7xl">
                 Frequently Asked
                 <span className="block italic text-[#D7B77C]">
-                  Questions.
+                  Questions
                 </span>
               </h1>
 
-              <p className="text-white/65 text-sm sm:text-base leading-7 mt-6 max-w-xl mx-auto">
-                Find helpful information about room bookings,
-                accommodation, location and your stay with us.
+              <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
+                आपके मन में हमारे Home Stay से जुड़े जो भी सवाल हैं,
+                उनके जवाब यहाँ प्राप्त करें।
+                <span className="mt-2 block text-white/60">
+                  Find answers to common questions about bookings,
+                  rooms, facilities and your stay with us.
+                </span>
               </p>
             </motion.div>
           </div>
         </section>
 
         {/* FAQ CONTENT */}
-        <section className="max-w-[1100px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
+        <section className="mx-auto max-w-[1100px] px-4 py-12 sm:px-8 sm:py-20">
+          {/* INTRO */}
+          <div className="mb-9 text-center">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A17B43]">
+              We Are Here To Help
+            </span>
+
+            <h2 className="mt-3 font-serif text-2xl text-[#294735] sm:text-3xl">
+              आपके सवाल, हमारे जवाब
+            </h2>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Your questions, answered with care.
+            </p>
+          </div>
 
           {/* SEARCH */}
-          <div className="max-w-2xl mx-auto relative mb-10">
+          <div className="relative mx-auto mb-8 max-w-2xl">
             <Search
               size={19}
               className="absolute left-5 top-1/2 -translate-y-1/2 text-[#A17B43]"
@@ -189,30 +310,31 @@ export default function FAQ() {
                 setSearch(e.target.value);
                 setOpenIndex(0);
               }}
-              placeholder="Search your question..."
-              className="w-full bg-white border border-[#E8E5DA] rounded-full py-4 pl-14 pr-5 text-sm outline-none focus:border-[#A17B43] focus:ring-2 focus:ring-[#A17B43]/10 transition"
+              placeholder="अपना सवाल खोजें / Search your question..."
+              className="w-full rounded-full border border-[#E8E5DA] bg-white py-4 pl-14 pr-5 text-sm text-[#294735] outline-none transition placeholder:text-gray-400 focus:border-[#A17B43] focus:ring-2 focus:ring-[#A17B43]/10"
             />
           </div>
 
           {/* CATEGORY FILTERS */}
-          <div className="flex justify-start sm:justify-center gap-2 overflow-x-auto pb-3 mb-10">
+          <div className="mb-10 flex gap-2 overflow-x-auto pb-3 sm:justify-center">
             {categories.map((category) => (
               <button
-                key={category}
-                onClick={() => handleCategory(category)}
-                className={`shrink-0 px-5 py-3 rounded-full text-xs font-semibold transition ${
-                  activeCategory === category
+                key={category.value}
+                onClick={() => handleCategory(category.value)}
+                className={`shrink-0 rounded-full px-5 py-3 text-xs font-semibold transition ${
+                  activeCategory === category.value
                     ? "bg-[#294735] text-white shadow-md"
-                    : "bg-white border border-[#E8E5DA] text-gray-500 hover:border-[#294735] hover:text-[#294735]"
+                    : "border border-[#E8E5DA] bg-white text-gray-500 hover:border-[#294735] hover:text-[#294735]"
                 }`}
               >
-                {category}
+                {category.hi}
+                <span className="ml-1 opacity-75">({category.en})</span>
               </button>
             ))}
           </div>
 
           {/* FAQ LIST */}
-          <div className="max-w-3xl mx-auto space-y-3">
+          <div className="mx-auto max-w-3xl space-y-3">
             {filteredFAQs.length > 0 ? (
               filteredFAQs.map((item, index) => {
                 const Icon = item.icon;
@@ -221,10 +343,10 @@ export default function FAQ() {
                 return (
                   <motion.div
                     layout
-                    key={`${item.category}-${item.question}`}
-                    className={`bg-white border rounded-2xl overflow-hidden transition ${
+                    key={`${item.category}-${item.questionEn}`}
+                    className={`overflow-hidden rounded-2xl border bg-white transition ${
                       isOpen
-                        ? "border-[#B58A45]/50 shadow-sm"
+                        ? "border-[#B58A45]/50 shadow-md"
                         : "border-[#EAE7DE]"
                     }`}
                   >
@@ -233,24 +355,28 @@ export default function FAQ() {
                         setOpenIndex(isOpen ? null : index)
                       }
                       aria-expanded={isOpen}
-                      className="w-full flex items-center gap-3 sm:gap-5 text-left px-4 sm:px-6 py-5"
+                      className="flex w-full items-center gap-3 px-4 py-5 text-left sm:gap-5 sm:px-6"
                     >
-                      <div className="w-10 h-10 shrink-0 rounded-xl bg-[#294735]/10 flex items-center justify-center text-[#294735]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#294735]/10 text-[#294735] sm:h-11 sm:w-11">
                         <Icon size={19} />
                       </div>
 
-                      <div className="flex-1 min-w-0">
-                        <span className="block text-[9px] uppercase tracking-[0.18em] text-[#A17B43] font-semibold mb-1">
+                      <div className="min-w-0 flex-1">
+                        <span className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#A17B43]">
                           {item.category}
                         </span>
 
-                        <h3 className="text-sm sm:text-base font-semibold text-[#294735] leading-6">
-                          {item.question}
+                        <h3 className="text-sm font-semibold leading-6 text-[#294735] sm:text-base">
+                          {item.questionHi}
                         </h3>
+
+                        <p className="mt-1 text-xs leading-5 text-gray-400 sm:text-sm">
+                          {item.questionEn}
+                        </p>
                       </div>
 
                       <div
-                        className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition ${
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition ${
                           isOpen
                             ? "bg-[#294735] text-white"
                             : "bg-[#F3F1E9] text-[#294735]"
@@ -273,11 +399,15 @@ export default function FAQ() {
                           transition={{ duration: 0.25 }}
                           className="overflow-hidden"
                         >
-                          <div className="pl-[68px] sm:pl-[88px] pr-5 sm:pr-8 pb-6">
-                            <div className="h-px bg-[#EEECE5] mb-4" />
+                          <div className="pb-6 pl-[68px] pr-5 sm:pl-[88px] sm:pr-8">
+                            <div className="mb-4 h-px bg-[#EEECE5]" />
 
-                            <p className="text-gray-500 text-sm leading-7">
-                              {item.answer}
+                            <p className="text-sm leading-7 text-[#526258]">
+                              {item.answerHi}
+                            </p>
+
+                            <p className="mt-3 border-l-2 border-[#D7B77C] pl-3 text-xs leading-6 text-gray-400 sm:text-sm">
+                              {item.answerEn}
                             </p>
                           </div>
                         </motion.div>
@@ -287,29 +417,25 @@ export default function FAQ() {
                 );
               })
             ) : (
-              <div className="bg-white border border-[#EAE7DE] rounded-2xl py-16 px-5 text-center">
+              <div className="rounded-2xl border border-[#EAE7DE] bg-white px-5 py-16 text-center">
                 <HelpCircle
-                  size={36}
+                  size={38}
                   className="mx-auto text-[#A17B43]"
                 />
 
-                <h3 className="font-serif text-2xl mt-4">
-                  No questions found
+                <h3 className="mt-4 font-serif text-2xl">
+                  कोई सवाल नहीं मिला
                 </h3>
 
-                <p className="text-gray-500 text-sm mt-2">
-                  Try another keyword or category.
+                <p className="mt-2 text-sm text-gray-500">
+                  No questions found. Try another keyword or category.
                 </p>
 
                 <button
-                  onClick={() => {
-                    setSearch("");
-                    setActiveCategory("All Questions");
-                    setOpenIndex(0);
-                  }}
-                  className="mt-5 text-sm font-semibold underline"
+                  onClick={clearFilters}
+                  className="mt-5 text-sm font-semibold text-[#294735] underline underline-offset-4"
                 >
-                  Clear filters
+                  Filters हटाएँ / Clear Filters
                 </button>
               </div>
             )}
@@ -317,42 +443,45 @@ export default function FAQ() {
         </section>
 
         {/* STILL HAVE QUESTIONS */}
-        <section className="max-w-[1100px] mx-auto px-4 sm:px-8 pb-16 sm:pb-24">
-          <div className="relative overflow-hidden bg-[#EAE8DF] rounded-2xl sm:rounded-[28px] p-7 sm:p-12 text-center">
-            <div className="absolute -right-20 -top-24 w-64 h-64 rounded-full border border-[#294735]/10" />
+        <section className="mx-auto max-w-[1100px] px-4 pb-16 sm:px-8 sm:pb-24">
+          <div className="relative overflow-hidden rounded-2xl bg-[#EAE8DF] p-7 text-center sm:rounded-[28px] sm:p-12">
+            <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full border border-[#294735]/10" />
 
-            <div className="relative max-w-xl mx-auto">
-              <div className="w-12 h-12 rounded-full bg-[#294735] text-[#D7B77C] flex items-center justify-center mx-auto">
+            <div className="relative mx-auto max-w-xl">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#294735] text-[#D7B77C]">
                 <MessageCircle size={22} />
               </div>
 
-              <span className="block text-[#A17B43] text-[10px] uppercase tracking-[0.25em] font-semibold mt-5">
+              <span className="mt-5 block text-[10px] font-semibold uppercase tracking-[0.25em] text-[#A17B43]">
                 Need More Help?
               </span>
 
-              <h2 className="font-serif text-3xl sm:text-4xl mt-3">
-                Still have questions?
+              <h2 className="mt-3 font-serif text-3xl text-[#294735] sm:text-4xl">
+                क्या आपका कोई और सवाल है?
               </h2>
 
-              <p className="text-gray-500 text-sm leading-7 mt-4">
-                Our team will be happy to assist you with
-                your booking enquiry and other information.
+              <p className="mt-3 text-sm leading-7 text-gray-500">
+                हम आपकी सहायता करने के लिए हमेशा तैयार हैं।
+                <span className="mt-1 block">
+                  Our team will be happy to assist you with your
+                  booking enquiry and other information.
+                </span>
               </p>
 
-              <div className="flex flex-col sm:flex-row justify-center gap-3 mt-7">
+              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center justify-center gap-2 bg-[#294735] text-white px-7 py-3.5 rounded-full text-xs font-semibold hover:bg-[#1F3426] transition"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#294735] px-7 py-3.5 text-xs font-semibold text-white transition hover:bg-[#1F3426]"
                 >
-                  Contact Us
+                  संपर्क करें / Contact Us
                   <ArrowRight size={16} />
                 </Link>
 
                 <Link
                   to="/booking"
-                  className="inline-flex items-center justify-center gap-2 bg-[#D7B77C] text-[#263F30] px-7 py-3.5 rounded-full text-xs font-semibold hover:bg-white transition"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#D7B77C] px-7 py-3.5 text-xs font-semibold text-[#263F30] transition hover:bg-white"
                 >
-                  Make An Enquiry
+                  Book Your Stay
                   <ChevronRight size={16} />
                 </Link>
               </div>

@@ -1,3 +1,4 @@
+
 import cloudinary from "../config/cloudinary.js";
 import streamifier from "streamifier";
 
@@ -12,12 +13,17 @@ const uploadToCloudinary = (file) => {
         ],
       },
       (error, result) => {
-        if (error) return reject(error);
+        if (error) {
+          return reject(error);
+        }
+
         resolve(result);
       }
     );
 
-    streamifier.createReadStream(file.buffer).pipe(stream);
+    streamifier
+      .createReadStream(file.buffer)
+      .pipe(stream);
   });
 };
 
@@ -42,12 +48,17 @@ export const uploadRoomImages = async (req, res) => {
         publicId: result.public_id,
       })),
     });
+
   } catch (error) {
-    console.error("Cloudinary Upload Error:", error);
+    console.error("Cloudinary Upload Error:", {
+      message: error.message,
+      http_code: error.http_code,
+      name: error.name,
+    });
 
     return res.status(500).json({
       success: false,
-      message: "Image upload failed.",
+      message: error.message || "Image upload failed.",
     });
   }
 };
